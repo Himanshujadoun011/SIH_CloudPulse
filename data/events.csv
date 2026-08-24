@@ -1,0 +1,6 @@
+event_id,place_id,event_name,event_type,start_time,end_time,expected_multiplier
+evt-festival-somnath-001,somnath-temple,Somnath Mahotsav & Maha Aarti,festival,2026-08-21T08:00:00Z,2026-08-21T14:00:00Z,2.85
+evt-weekend-inflow-002,somnath-temple,Weekend Pilgrim Inflow,weekend,2026-08-22T06:00:00Z,2026-08-23T21:00:00Z,1.35
+evt-weather-rain-003,somnath-temple,Coastal Heavy Rainstorm,weather,2026-08-22T14:00:00Z,2026-08-22T18:00:00Z,0.60
+evt-weather-rain-004,parking-zone,Rain-Induced Parking Hold,weather,2026-08-22T14:00:00Z,2026-08-22T18:00:00Z,1.45
+evt-festival-mathura-005,mathura-janmabhoomi,Shri Krishna Janmashtami Mahotsav,festival,2026-08-21T08:00:00Z,2026-08-21T14:00:00Z,2.95
