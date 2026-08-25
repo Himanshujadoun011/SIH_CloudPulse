@@ -1,12 +1,12 @@
 /**
  * CrowdPulse Interactive Crowd Density Map
- * Renders aggregate simulated crowd density circle for ONLY the searched location using Leaflet & OpenStreetMap.
- * Loaded dynamically with { ssr: false } to guarantee browser-only execution.
+ * Renders time-aware aggregate density-grid heatmap for ONLY the searched location.
+ * Modulates continuous Leaflet.heat surface according to the 24-hour crowd forecast timeline.
  */
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
   MapPin,
@@ -16,13 +16,15 @@ import {
   Layers,
   Map,
   ShieldAlert,
+  ShieldCheck,
+  Activity,
+  Clock,
 } from 'lucide-react';
-import type { PlaceId } from '@/lib/types/api';
-import {
-  getCrowdZoneById,
-  getRiskColorMeta,
-} from '@/lib/heatmap-data';
+import type { PlaceId, RiskLevel, ForecastPoint } from '@/lib/types/api';
+import { getAreaHeatmap } from '@/lib/area-heatmap-data';
+import { getCrowdZoneById, getRiskColorMeta } from '@/lib/heatmap-data';
 import { HeatmapLegend } from '@/components/dashboard/HeatmapLegend';
+import { MapTimeController, formatToIST } from '@/components/dashboard/MapTimeController';
 
 // --- Loading State Component ---
 export function MapLoadingState() {
@@ -40,7 +42,7 @@ export function MapLoadingState() {
         Loading Geospatial Density Map...
       </p>
       <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-        Initializing Leaflet layer and aggregate zone overlay
+        Initializing continuous Leaflet.heat surface and forecast timeline
       </p>
     </div>
   );
@@ -114,13 +116,91 @@ const DynamicLeafletMap = dynamic(
 // --- Main Exported CrowdDensityMap Component ---
 interface CrowdDensityMapProps {
   selectedPlaceId: PlaceId;
+  placeName?: string;
+  riskScore?: number;
+  riskLevel?: RiskLevel;
+  crowdCount?: number;
+  capacity?: number;
+  forecast?: ForecastPoint[];
+  isForecastLoading?: boolean;
+  timeIndex?: number;
+  onTimeIndexChange?: (index: number) => void;
+  onDensityInspect?: (data: { score: number; level: RiskLevel; crowdEstimate: number } | null) => void;
 }
 
-export function CrowdDensityMap({ selectedPlaceId }: CrowdDensityMapProps) {
-  const zone = getCrowdZoneById(selectedPlaceId) || null;
-  const hasError = !zone;
+export function CrowdDensityMap({
+  selectedPlaceId,
+  placeName: propPlaceName,
+  riskScore: propRiskScore,
+  riskLevel: propRiskLevel,
+  crowdCount: propCrowdCount,
+  capacity: propCapacity,
+  forecast = [],
+  isForecastLoading = false,
+  timeIndex: externalTimeIndex,
+  onTimeIndexChange,
+  onDensityInspect,
+}: CrowdDensityMapProps) {
+  const [internalTimeIndex, setInternalTimeIndex] = useState<number>(0);
+  const selectedTimeIndex = externalTimeIndex !== undefined ? externalTimeIndex : internalTimeIndex;
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
-  const meta = zone ? getRiskColorMeta(zone.riskLevel) : null;
+  const handleSetTimeIndex = React.useCallback(
+    (newIdx: number) => {
+      setInternalTimeIndex(newIdx);
+      if (onTimeIndexChange) {
+        onTimeIndexChange(newIdx);
+      }
+    },
+    [onTimeIndexChange]
+  );
+
+  // Demo auto-playback effect
+  useEffect(() => {
+    if (!isPlaying || forecast.length === 0) return;
+
+    const interval = setInterval(() => {
+      const nextIdx = (selectedTimeIndex + 1) % forecast.length;
+      setInternalTimeIndex(nextIdx);
+      if (onTimeIndexChange) {
+        onTimeIndexChange(nextIdx);
+      }
+    }, 1200);
+
+    return () => clearInterval(interval);
+  }, [isPlaying, forecast.length, selectedTimeIndex, onTimeIndexChange]);
+
+  const area = getAreaHeatmap(selectedPlaceId) || null;
+  const zone = getCrowdZoneById(selectedPlaceId) || null;
+
+  const placeName = propPlaceName || zone?.name || 'Monitored Venue';
+  const capacity = propCapacity !== undefined ? propCapacity : zone?.capacity || 1000;
+
+  // Active time-specific data
+  const hasForecast = forecast.length > 0;
+  const activeForecastPoint = hasForecast ? forecast[selectedTimeIndex] || forecast[0] : null;
+
+  const activeCrowdCount = activeForecastPoint
+    ? activeForecastPoint.predictedCrowdCount
+    : propCrowdCount !== undefined
+      ? propCrowdCount
+      : zone?.crowdCount || 0;
+
+  const activeRiskLevel: RiskLevel = activeForecastPoint
+    ? activeForecastPoint.riskLevel
+    : propRiskLevel || zone?.riskLevel || 'Moderate';
+
+  const activeRiskScore = activeForecastPoint
+    ? Math.round((activeForecastPoint.predictedCrowdCount / Math.max(1, capacity)) * 100)
+    : propRiskScore !== undefined
+      ? propRiskScore
+      : zone?.riskScore || 50;
+
+  const activeTimestamp = activeForecastPoint?.timestamp;
+  const capacityPercent = capacity > 0 ? Math.round((activeCrowdCount / capacity) * 100) : 0;
+
+  const meta = getRiskColorMeta(activeRiskLevel);
+  const formattedTimeIST = formatToIST(activeTimestamp);
 
   return (
     <section
@@ -132,101 +212,143 @@ export function CrowdDensityMap({ selectedPlaceId }: CrowdDensityMapProps) {
         <div>
           <div className="flex items-center gap-2">
             <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <h2 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Crowd Density Map: {zone?.name || 'Monitored Zone'}
+            <h2 className="text-lg font-bold tracking-tight text-on-background font-headline-md">
+              Crowd Density Map: {placeName}
             </h2>
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            OpenStreetMap geospatial visualization for this searched location only
+          <p className="text-xs text-on-surface-variant font-medium mt-0.5">
+            Location-specific aggregate density-grid heatmap ({area?.heatPoints.length || 0} synthetic aggregate grid points)
           </p>
         </div>
 
         <div className="flex items-center gap-2 mt-2 sm:mt-0">
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-            <Map className="h-3 w-3" />
-            Searched Location View
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/25 px-3 py-1 text-xs font-bold text-primary">
+            <Map className="h-3.5 w-3.5" />
+            Searched Location View Only
           </span>
         </div>
       </div>
 
       {/* Map Container Area */}
-      <div className="relative min-h-[320px] sm:min-h-[420px] h-[420px] sm:h-[480px] w-full rounded-2xl border border-zinc-200 bg-zinc-50 shadow-sm overflow-hidden dark:border-zinc-800 dark:bg-zinc-900">
-        {hasError || !zone ? (
+      <div className="relative min-h-[320px] sm:min-h-[420px] h-[420px] sm:h-[480px] w-full rounded-2xl border-2 border-surface-container-highest bg-surface-container-low shadow-sm overflow-hidden">
+        {!area ? (
           <MapEmptyState />
         ) : (
-          <DynamicLeafletMap key={zone.id} zone={zone} />
+          <DynamicLeafletMap
+            key={area.placeId}
+            area={area}
+            placeName={placeName}
+            riskScore={activeRiskScore}
+            riskLevel={activeRiskLevel}
+            crowdCount={activeCrowdCount}
+            capacity={capacity}
+            selectedTimestamp={activeTimestamp}
+            onDensityInspect={onDensityInspect}
+          />
         )}
       </div>
 
-      {/* Multi-Signal Legend */}
+      {/* 24-Hour Timeline Controller */}
+      {hasForecast && (
+        <MapTimeController
+          forecast={forecast}
+          selectedIndex={selectedTimeIndex}
+          onSelectIndex={handleSetTimeIndex}
+          isPlaying={isPlaying}
+          onTogglePlay={() => setIsPlaying((p) => !p)}
+          isLoading={isForecastLoading}
+        />
+      )}
+
+      {/* Multi-Signal Legend (Low, Moderate, High, Critical) */}
       <HeatmapLegend />
 
-      {/* Non-Visual & Keyboard-Accessible Single Location Detail */}
-      {zone && meta && (
+      {/* Textual Heatmap Summary Below the Map */}
+      {area && (
         <div
-          className="flex flex-col gap-3"
-          aria-label="Searched Location Summary (Non-Visual Equivalent)"
+          className="flex flex-col gap-3 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 shadow-sm"
+          aria-label="Heatmap Summary & Insights"
         >
-          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Searched Location Summary (Non-Visual Equivalent)
-          </h3>
-
-          <div className="rounded-xl border border-blue-500/80 bg-blue-50/20 p-4 text-left shadow-sm dark:border-blue-500/60 dark:bg-blue-950/20">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                {zone.name}
+          <div className="flex flex-col gap-1 border-b border-surface-container-highest pb-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h3 className="text-sm font-bold text-on-surface font-headline-sm">
+                Heatmap Insights Summary: {placeName}
+              </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-on-surface-variant font-medium">
+                Map density for: <strong className="text-on-surface">{formattedTimeIST}</strong>
               </span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${meta.badgeClass}`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${meta.badgeClass}`}
               >
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: meta.hex }}
                   aria-hidden="true"
                 />
-                {zone.riskLevel}
+                {activeRiskLevel} Risk ({activeRiskScore}/100)
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 pt-1">
+            {/* Timeline Horizon */}
+            <div className="flex flex-col rounded-xl border border-surface-container-highest bg-surface-container-low p-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
+                <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Forecast Timeline Horizon</span>
+              </div>
+              <span className="mt-1 text-sm font-bold text-on-surface truncate font-headline-sm">
+                {selectedTimeIndex === 0 ? 'Current Live Time' : `+${selectedTimeIndex} Hours Projection`}
+              </span>
+              <span className="mt-0.5 text-[11px] text-on-surface-variant font-medium">
+                {formattedTimeIST} (Asia/Kolkata)
               </span>
             </div>
 
-            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
-              {zone.description}
-            </p>
-
-            <div className="mt-3 space-y-1.5">
-              <div className="flex justify-between text-xs font-medium">
-                <span className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
-                  <Users className="h-3.5 w-3.5" /> Live Crowd Count:
-                </span>
-                <span className="text-zinc-900 dark:text-zinc-100 font-bold">
-                  {zone.crowdCount.toLocaleString()} / {zone.capacity.toLocaleString()} persons
-                </span>
+            {/* Projected Crowd vs Capacity */}
+            <div className="flex flex-col rounded-xl border border-surface-container-highest bg-surface-container-low p-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
+                <Users className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Projected Crowd Load</span>
               </div>
-
-              {/* Progress Bar */}
-              <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                <div
-                  className="h-full rounded-full transition-all"
-                  style={{
-                    width: `${Math.min(100, zone.capacityUtilizationPercent)}%`,
-                    backgroundColor: meta.hex,
-                  }}
-                />
-              </div>
-
-              <div className="flex justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-                <span>{zone.capacityUtilizationPercent}% Capacity Utilization</span>
-                <span>Composite Risk Score: {zone.riskScore} / 100</span>
-              </div>
+              <span className="mt-1 text-sm font-bold text-on-surface font-numeric-data">
+                {activeCrowdCount.toLocaleString()} / {capacity.toLocaleString()} persons
+              </span>
+              <span className="mt-0.5 text-[11px] text-on-surface-variant font-medium">
+                {capacityPercent}% Venue Capacity Utilization
+              </span>
             </div>
 
-            <div className="mt-3 border-t border-zinc-200/80 pt-2.5 dark:border-zinc-800">
-              <div className="flex items-start gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
-                <span>
-                  <strong>Operational Protocol:</strong> {zone.recommendedAction}
-                </span>
+            {/* Recommended Protocol */}
+            <div className="flex flex-col rounded-xl border border-surface-container-highest bg-surface-container-low p-3 sm:col-span-2 lg:col-span-1">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                <span>Operational Protocol</span>
               </div>
+              <span className="mt-1 text-xs text-on-surface leading-snug font-medium">
+                {activeRiskLevel === 'Critical'
+                  ? 'Active surge diversion protocols; deploy emergency holding lanes.'
+                  : activeRiskLevel === 'High'
+                    ? 'Deploy auxiliary queue marshals and open secondary exit gates.'
+                    : activeRiskLevel === 'Moderate'
+                      ? 'Steady activity; monitor incoming train/shuttle arrival batches.'
+                      : 'Uncrowded conditions; smooth visitor throughput corridors.'}
+              </span>
             </div>
+          </div>
+
+          {/* Interactive Inspection Note */}
+          <div className="flex items-center gap-1.5 text-xs text-on-surface-variant pt-1 font-medium">
+            <Activity className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
+            <span>Hover over the heatmap area to inspect local aggregate density estimations in real time.</span>
+          </div>
+
+          {/* Privacy Statement */}
+          <div className="mt-1 rounded-xl border border-primary/20 bg-primary/5 p-3 text-[11px] text-on-surface-variant font-medium">
+            <strong className="text-on-surface">Privacy & Aggregation Guarantee:</strong> Forecast-based synthetic aggregate density. No individual devices, identities, or movement trails.
           </div>
         </div>
       )}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Privacy Centre - CrowdPulse</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-background": "#171d1c", "surface-container-lowest": "#ffffff", "on-secondary-fixed": "#131b2e", "tertiary-fixed": "#e1e0ff", "on-secondary-fixed-variant": "#3f465c", secondary: "#565e74", "surface-container-low": "#f0f5f2", "primary-fixed": "#89f5e7", "on-tertiary-container": "#fffbff", surface: "#f5faf8", "inverse-primary": "#6bd8cb", "inverse-surface": "#2c3130", "on-secondary-container": "#5c647a", "on-surface": "#171d1c", tertiary: "#4648d4", "surface-tint": "#006a61", "on-error": "#ffffff", "inverse-on-surface": "#edf2f0", "surface-bright": "#f5faf8", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#07006c", "error-container": "#ffdad6", "surface-container": "#eaefed", "primary-fixed-dim": "#6bd8cb", error: "#ba1a1a", "tertiary-container": "#6063ee", "on-error-container": "#93000a", "tertiary-fixed-dim": "#c0c1ff", "on-primary-fixed": "#00201d", "on-surface-variant": "#3d4947", "surface-container-high": "#e4e9e7", "outline-variant": "#bcc9c6", outline: "#6d7a77", "surface-container-highest": "#dee4e1", "on-tertiary-fixed-variant": "#2f2ebe", "on-secondary": "#ffffff", "surface-variant": "#dee4e1", "on-primary": "#ffffff", "surface-dim": "#d6dbd9", background: "#f5faf8", primary: "#00685f", "secondary-fixed": "#dae2fd", "primary-container": "#008378", "on-primary-fixed-variant": "#005049", "secondary-fixed-dim": "#bec6e0", "on-primary-container": "#f4fffc", "secondary-container": "#dae2fd"}, borderRadius: {DEFAULT: "0.5rem", lg: "1rem", xl: "1.5rem", full: "9999px"}, spacing: {"margin-mobile": "16px", xs: "4px", gutter: "24px", lg: "24px", xl: "40px", "margin-desktop": "32px", base: "4px", sm: "8px", "2xl": "64px", md: "16px"}, fontFamily: {"label-md": ["Hanken Grotesk"], "headline-sm": ["Manrope"], "body-lg": ["Hanken Grotesk"], "numeric-data": ["Manrope"], "body-md": ["Hanken Grotesk"], "body-sm": ["Hanken Grotesk"], "headline-lg": ["Manrope"], "headline-md": ["Manrope"], "display-lg": ["Manrope"], headline: ["Climate Crisis"], display: ["Climate Crisis"], body: ["Comfortaa"], label: ["IBM Plex Sans"]}, fontSize: {"label-md": ["12px", {lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600"}], "headline-sm": ["20px", {lineHeight: "28px", fontWeight: "600"}], "body-lg": ["18px", {lineHeight: "28px", fontWeight: "400"}], "numeric-data": ["24px", {lineHeight: "1", letterSpacing: "-0.01em", fontWeight: "500"}], "body-md": ["16px", {lineHeight: "24px", fontWeight: "400"}], "body-sm": ["14px", {lineHeight: "20px", fontWeight: "400"}], "headline-lg": ["32px", {lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600"}], "headline-md": ["24px", {lineHeight: "32px", fontWeight: "600"}], "display-lg": ["48px", {lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700"}]}}}};</script>
+<link href="https://fonts.googleapis.com/css2?family=Climate+Crisis:wght@400;500;700&amp;family=Comfortaa:wght@400;500;700&amp;family=IBM+Plex+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-image: radial-gradient(circle at 50% 0%, rgba(0, 104, 95, 0.03) 0%, transparent 70%);
+        }
+      </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex antialiased">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-desktop py-sm bg-surface/80 dark:bg-surface-dim/80 backdrop-blur-md bg-surface-container-low dark:bg-surface-container-lowest shadow-sm shadow-sm hidden md:flex">
+<div class="flex items-center gap-md">
+<span class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary tracking-tight">CrowdPulse</span>
+</div>
+<nav class="flex gap-lg absolute left-1/2 -translate-x-1/2">
+<a class="font-headline-sm text-headline-sm text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-inverse-primary transition-colors scale-95 active:scale-90 transition-transform" href="#">Dashboard</a>
+<a class="font-headline-sm text-headline-sm text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-inverse-primary transition-colors scale-95 active:scale-90 transition-transform" href="#">Forecasts</a>
+<a class="font-headline-sm text-headline-sm text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-inverse-primary transition-colors scale-95 active:scale-90 transition-transform" href="#">Live Map</a>
+<a class="font-headline-sm text-headline-sm text-primary dark:text-inverse-primary font-bold border-b-2 border-primary pb-1 hover:text-primary dark:hover:text-inverse-primary transition-colors scale-95 active:scale-90 transition-transform" href="#">Privacy</a>
+</nav>
+<div class="flex items-center gap-md">
+<button class="font-label-md text-label-md px-md py-xs rounded-full bg-secondary-container text-on-secondary-container">Demo Mode</button>
+<button class="font-label-md text-label-md px-md py-xs rounded-full bg-primary-container text-on-primary-container">Monitored Location</button>
+<div class="flex gap-sm text-on-surface-variant">
+<button class="p-xs hover:bg-surface-variant rounded-full transition-colors"><span class="material-symbols-outlined" data-icon="settings">settings</span></button>
+<button class="p-xs hover:bg-surface-variant rounded-full transition-colors"><span class="material-symbols-outlined" data-icon="help">help</span></button>
+</div>
+<img alt="Operator Profile" class="w-8 h-8 rounded-full bg-surface-variant object-cover border border-outline-variant" data-alt="A small circular avatar placeholder image for an operator profile, depicting a stylized anonymous user icon in a clean, modern style matching the UI palette of teal and slate. It is simple and unobtrusive." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAekU8mTf8_9YxKvEQzjCgbyXoUNsSPACIrkgGclgO5B2RRqXSUSMY7o6WhvAbGAi7WafkrfxB-6HJZ-Hm_LpcGkvJr9Ts3smym1PZ7S6f9NZt8u7_PYQ5DnDmcbrJKtjhIdEPVEkIqocm2pIG7TIt-kO5Ta6Obg5xsLWgzErRQcNBnQvm1JTGJOsADAXK84fERmGa0SCMiccrJchj6w3CynKK84uw7cd0KKO9uhy_E5OgDmukG0nA00w"/>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 mt-20 p-gutter md:p-margin-desktop md:pt-[104px]">
+<div class="max-w-7xl mx-auto space-y-xl">
+<!-- Header Section -->
+<div class="space-y-sm">
+<h1 class="font-display-lg text-display-lg text-on-background">Privacy Shield Architecture</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl">Our systems are designed with privacy as the core foundation, not an afterthought. We utilize advanced aggregation and synthetic data generation to ensure absolute anonymity while maintaining operational intelligence.</p>
+<div class="mt-sm inline-flex items-center gap-xs bg-error-container text-on-error-container px-sm py-xs rounded-full font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="warning">warning</span>
+                    Data is synthetic and aggregated in this hackathon demo.
+                </div>
+</div>
+<!-- Data Flow Architecture -->
+<section class="bg-surface-container-lowest rounded-xl p-lg border border-surface-variant shadow-[0px_4px_20px_rgba(15,23,42,0.05)]">
+<h2 class="font-headline-md text-headline-md mb-md flex items-center gap-sm text-primary">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+                    Anonymization Pipeline
+                </h2>
+<div class="flex flex-col md:flex-row items-center justify-between gap-md relative">
+<!-- Flow Step 1 -->
+<div class="bg-surface-container rounded-lg p-md flex-1 text-center border border-outline-variant w-full md:w-auto relative z-10 hover:-translate-y-1 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-tertiary mb-xs text-[32px]" data-icon="sensors">sensors</span>
+<h3 class="font-headline-sm text-headline-sm mb-xs">Aggregate Signals</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Raw, localized event data collection.</p>
+</div>
+<span class="material-symbols-outlined text-outline-variant hidden md:block" data-icon="arrow_forward">arrow_forward</span>
+<span class="material-symbols-outlined text-outline-variant md:hidden" data-icon="arrow_downward">arrow_downward</span>
+<!-- Flow Step 2 -->
+<div class="bg-surface-container rounded-lg p-md flex-1 text-center border border-outline-variant w-full md:w-auto relative z-10 hover:-translate-y-1 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-tertiary mb-xs text-[32px]" data-icon="update">update</span>
+<h3 class="font-headline-sm text-headline-sm mb-xs">15m Aggregation</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Temporal grouping to obscure specifics.</p>
+</div>
+<span class="material-symbols-outlined text-outline-variant hidden md:block" data-icon="arrow_forward">arrow_forward</span>
+<span class="material-symbols-outlined text-outline-variant md:hidden" data-icon="arrow_downward">arrow_downward</span>
+<!-- Flow Step 3 -->
+<div class="bg-surface-container rounded-lg p-md flex-1 text-center border-2 border-primary w-full md:w-auto relative z-10 hover:-translate-y-1 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-primary mb-xs text-[32px]" data-icon="group">group</span>
+<h3 class="font-headline-sm text-headline-sm mb-xs">K-anonymity (K&gt;=10)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Data obscured within clusters of 10+.</p>
+</div>
+<span class="material-symbols-outlined text-outline-variant hidden md:block" data-icon="arrow_forward">arrow_forward</span>
+<span class="material-symbols-outlined text-outline-variant md:hidden" data-icon="arrow_downward">arrow_downward</span>
+<!-- Flow Step 4 -->
+<div class="bg-surface-container rounded-lg p-md flex-1 text-center border border-outline-variant w-full md:w-auto relative z-10 hover:-translate-y-1 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-tertiary mb-xs text-[32px]" data-icon="analytics">analytics</span>
+<h3 class="font-headline-sm text-headline-sm mb-xs">Risk Prediction</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">AI-driven insight generation.</p>
+</div>
+<span class="material-symbols-outlined text-outline-variant hidden md:block" data-icon="arrow_forward">arrow_forward</span>
+<span class="material-symbols-outlined text-outline-variant md:hidden" data-icon="arrow_downward">arrow_downward</span>
+<!-- Flow Step 5 -->
+<div class="bg-primary-container text-on-primary-container rounded-lg p-md flex-1 text-center border border-primary w-full md:w-auto relative z-10 hover:-translate-y-1 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-on-primary-container mb-xs text-[32px]" data-icon="verified_user">verified_user</span>
+<h3 class="font-headline-sm text-headline-sm mb-xs">Safe Insight</h3>
+<p class="font-body-sm text-body-sm text-on-primary-container opacity-80">Actionable intelligence deployed.</p>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<!-- Zero Trust Constraints -->
+<section class="md:col-span-2 bg-surface-container-lowest rounded-xl p-lg border border-surface-variant shadow-[0px_4px_20px_rgba(15,23,42,0.05)]">
+<h2 class="font-headline-md text-headline-md mb-md flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="block">block</span>
+                        Zero-Trust By Design
+                    </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md">Our intelligence gathering strictly prohibits the collection of personally identifiable information. We operate on a 'Negative Constraint' model, ensuring systemic privacy.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+<div class="flex items-start gap-sm bg-surface rounded-lg p-sm border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary mt-xs" data-icon="public_off">public_off</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">No Browser History</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">We do not track web activity.</p>
+</div>
+</div>
+<div class="flex items-start gap-sm bg-surface rounded-lg p-sm border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary mt-xs" data-icon="phonelink_erase">phonelink_erase</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">No Device IDs</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hardware identifiers are ignored.</p>
+</div>
+</div>
+<div class="flex items-start gap-sm bg-surface rounded-lg p-sm border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary mt-xs" data-icon="signal_cellular_nodata">signal_cellular_nodata</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">No IMEI/MAC</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Network level identifiers are blocked.</p>
+</div>
+</div>
+<div class="flex items-start gap-sm bg-surface rounded-lg p-sm border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary mt-xs" data-icon="location_off">location_off</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">No Location Trails</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Historical movement is never stored.</p>
+</div>
+</div>
+<div class="flex items-start gap-sm bg-surface rounded-lg p-sm border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary mt-xs" data-icon="face_retouching_off">face_retouching_off</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">No Facial Recognition</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Biometric data is out of scope.</p>
+</div>
+</div>
+<div class="flex items-start gap-sm bg-surface rounded-lg p-sm border border-outline-variant/50">
+<span class="material-symbols-outlined text-tertiary mt-xs" data-icon="person_off">person_off</span>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">No User Profiles</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">We monitor patterns, not people.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Threshold Alert Widget -->
+<section class="bg-surface-container-lowest rounded-xl p-lg border border-surface-variant shadow-[0px_4px_20px_rgba(15,23,42,0.05)] flex flex-col justify-center text-center">
+<div class="w-16 h-16 bg-error-container rounded-full flex items-center justify-center mx-auto mb-md">
+<span class="material-symbols-outlined text-on-error-container text-[32px]" data-icon="gpp_bad">gpp_bad</span>
+</div>
+<h2 class="font-headline-md text-headline-md mb-sm text-on-surface">Threshold Alert Protocol</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-lg">To prevent individual identification in sparse datasets, the system enforces a strict suppression threshold.</p>
+<div class="bg-surface-container p-sm rounded-lg border-l-4 border-error">
+<p class="font-headline-sm text-headline-sm text-error mb-xs">Active Constraint</p>
+<p class="font-body-sm text-body-sm font-bold text-on-surface-variant">Public result suppressed when contributors &lt; 10</p>
+</div>
+</section>
+</div>
+<!-- Audit Log (Decorative) -->
+<section class="bg-surface-container-lowest rounded-xl p-lg border border-surface-variant shadow-[0px_4px_20px_rgba(15,23,42,0.05)] opacity-80">
+<h2 class="font-headline-md text-headline-md mb-md flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="history">history</span>
+                    Anonymization Audit Log
+                </h2>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-surface-variant text-on-surface-variant font-label-md text-label-md">
+<th class="py-sm px-md">Timestamp</th>
+<th class="py-sm px-md">Process</th>
+<th class="py-sm px-md">Status</th>
+<th class="py-sm px-md">K-Value</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm">
+<tr class="border-b border-surface-variant/50">
+<td class="py-sm px-md text-on-surface-variant">10:45:12 AM</td>
+<td class="py-sm px-md">Temporal Aggregation applied to Sector 7G</td>
+<td class="py-sm px-md text-primary font-bold">Verified</td>
+<td class="py-sm px-md">N/A</td>
+</tr>
+<tr class="border-b border-surface-variant/50">
+<td class="py-sm px-md text-on-surface-variant">10:46:05 AM</td>
+<td class="py-sm px-md">Cluster suppression triggered (Insufficient density)</td>
+<td class="py-sm px-md text-error font-bold">Suppressed</td>
+<td class="py-sm px-md">8 (Dropped)</td>
+</tr>
+<tr>
+<td class="py-sm px-md text-on-surface-variant">10:47:30 AM</td>
+<td class="py-sm px-md">Synthetic noise added to baseline dataset</td>
+<td class="py-sm px-md text-primary font-bold">Verified</td>
+<td class="py-sm px-md">142</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+</body></html>

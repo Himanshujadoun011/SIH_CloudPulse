@@ -1,28 +1,316 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5faf8;
+  --foreground: #171d1c;
+
+  /* Stitch Brand & Foundation Palette */
+  --color-foundation-navy: #131b2e;
+  --color-on-background: #171d1c;
+  --color-surface: #f5faf8;
+  --color-surface-dim: #d6dbd9;
+  --color-surface-bright: #f5faf8;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f0f5f2;
+  --color-surface-container: #eaefed;
+  --color-surface-container-high: #e4e9e7;
+  --color-surface-container-highest: #dee4e1;
+  --color-on-surface: #171d1c;
+  --color-on-surface-variant: #3d4947;
+  --color-inverse-surface: #2c3130;
+  --color-inverse-on-surface: #edf2f0;
+  --color-outline: #6d7a77;
+  --color-outline-variant: #bcc9c6;
+  --color-surface-tint: #006a61;
+
+  /* Primary (Intelligence Teal) */
+  --color-primary: #00685f;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #008378;
+  --color-on-primary-container: #f4fffc;
+  --color-inverse-primary: #6bd8cb;
+  --color-primary-fixed: #89f5e7;
+  --color-primary-fixed-dim: #6bd8cb;
+  --color-on-primary-fixed: #00201d;
+  --color-on-primary-fixed-variant: #005049;
+
+  /* Secondary (Slate/Navy) */
+  --color-secondary: #565e74;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #dae2fd;
+  --color-on-secondary-container: #5c647a;
+  --color-secondary-fixed: #dae2fd;
+  --color-secondary-fixed-dim: #bec6e0;
+  --color-on-secondary-fixed: #131b2e;
+  --color-on-secondary-fixed-variant: #3f465c;
+
+  /* Tertiary (Forecasting Indigo) */
+  --color-tertiary: #4648d4;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #6063ee;
+  --color-on-tertiary-container: #fffbff;
+  --color-tertiary-fixed: #e1e0ff;
+  --color-tertiary-fixed-dim: #c0c1ff;
+  --color-on-tertiary-fixed: #07006c;
+  --color-on-tertiary-fixed-variant: #2f2ebe;
+
+  /* Error / Critical Risk (Red) */
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
 }
 
-/* Tailwind CSS v4 custom at-rule. */
-/* stylelint-disable-next-line at-rule-no-unknown */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  --color-background: var(--color-surface);
+  --color-on-background: var(--color-on-background);
+  --color-surface: var(--color-surface);
+  --color-surface-dim: var(--color-surface-dim);
+  --color-surface-container-lowest: var(--color-surface-container-lowest);
+  --color-surface-container-low: var(--color-surface-container-low);
+  --color-surface-container: var(--color-surface-container);
+  --color-surface-container-high: var(--color-surface-container-high);
+  --color-surface-container-highest: var(--color-surface-container-highest);
+  --color-on-surface: var(--color-on-surface);
+  --color-on-surface-variant: var(--color-on-surface-variant);
+  --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
+
+  --color-primary: var(--color-primary);
+  --color-on-primary: var(--color-on-primary);
+  --color-primary-container: var(--color-primary-container);
+  --color-on-primary-container: var(--color-on-primary-container);
+  --color-primary-fixed: var(--color-primary-fixed);
+  --color-primary-fixed-dim: var(--color-primary-fixed-dim);
+
+  --color-secondary: var(--color-secondary);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-secondary-container: var(--color-secondary-container);
+  --color-on-secondary-container: var(--color-on-secondary-container);
+
+  --color-tertiary: var(--color-tertiary);
+  --color-on-tertiary: var(--color-on-tertiary);
+  --color-tertiary-container: var(--color-tertiary-container);
+  --color-on-tertiary-container: var(--color-on-tertiary-container);
+  --color-tertiary-fixed: var(--color-tertiary-fixed);
+  --color-tertiary-fixed-dim: var(--color-tertiary-fixed-dim);
+
+  --color-error: var(--color-error);
+  --color-on-error: var(--color-on-error);
+  --color-error-container: var(--color-error-container);
+  --color-on-error-container: var(--color-on-error-container);
+
+  --font-display: "Anybody", "Manrope", sans-serif;
+  --font-headline: "Anybody", "Manrope", sans-serif;
+  --font-body: "Hanken Grotesk", "Comfortaa", sans-serif;
+  --font-label: "IBM Plex Sans", "Hanken Grotesk", sans-serif;
+  --font-numeric: "Anybody", "Manrope", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Typography Utility Classes */
+.font-display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-headline-lg {
+  font-family: var(--font-headline);
+  font-size: 2rem;
+  line-height: 2.5rem;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
+
+.font-headline-md {
+  font-family: var(--font-headline);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+}
+
+.font-headline-sm {
+  font-family: var(--font-headline);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.font-body-lg {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+}
+
+.font-body-md {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+
+.font-body-sm {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+
+.font-label-md {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.font-numeric-data {
+  font-family: var(--font-numeric);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+
+/* Material Symbols */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+  display: inline-block;
+  line-height: 1;
+}
+
+.icon-fill {
+  font-variation-settings: 'FILL' 1;
+}
+
+/* 3D Hover Lift with GPU acceleration & refined spring curve */
+.hover-lift {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform, box-shadow;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+
+.hover-lift:hover {
+  transform: translate3d(0, -6px, 0);
+  box-shadow: 0 20px 32px -8px rgba(19, 27, 46, 0.12), 0 8px 16px -6px rgba(0, 104, 95, 0.08);
+}
+
+/* Glassmorphism Panel with dynamic lighting */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.7);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(0, 104, 95, 0.25);
+}
+
+/* 3D Tilted Map Perspective */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.tilted-map-container {
+  transform: perspective(1200px) rotateX(14deg) rotateY(-4deg) rotateZ(1.5deg) translateZ(0);
+  transform-style: preserve-3d;
+  box-shadow: -15px 35px 50px rgba(0, 0, 0, 0.09);
+  backface-visibility: hidden;
+  will-change: transform, box-shadow;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tilted-map-container:hover {
+  transform: perspective(1200px) rotateX(5deg) rotateY(-1deg) rotateZ(0.5deg) translateZ(8px);
+  box-shadow: -8px 25px 45px rgba(0, 0, 0, 0.14);
+}
+
+/* 2D Flat Map Container with Hover Zoom-In Effect */
+.flat-map-container {
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform, box-shadow;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flat-map-container:hover {
+  transform: translate3d(0, -3px, 0) scale(1.02);
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.16);
+}
+
+/* Topographic & Grid Backgrounds */
+.topo-bg {
+  background-image: radial-gradient(circle at 50% 0%, rgba(0, 104, 95, 0.04) 0%, transparent 70%);
+}
+
+.chart-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(109, 122, 119, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(109, 122, 119, 0.1) 1px, transparent 1px);
+}
+
+.chart-depth {
+  transform: perspective(1000px) rotateX(12deg) scale(0.96);
+  transform-origin: bottom center;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.1);
+  will-change: transform, box-shadow;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chart-depth:hover {
+  transform: perspective(1000px) rotateX(4deg) scale(0.99);
+  box-shadow: 0 32px 64px -16px rgba(15, 23, 42, 0.16);
+}
+
+/* Concentric Density Risk Rings */
+@keyframes pulse-ring {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+}
+
+.density-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 2px solid #ba1a1a;
+  background: radial-gradient(circle, rgba(186, 26, 26, 0.4) 0%, rgba(186, 26, 26, 0) 70%);
+  pointer-events: none;
+}
+
+.ring-1 {
+  width: 44px;
+  height: 44px;
+  animation: pulse-ring 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.ring-2 {
+  width: 44px;
+  height: 44px;
+  animation: pulse-ring 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite 1s;
+}
+
+.ring-3 {
+  width: 44px;
+  height: 44px;
+  animation: pulse-ring 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite 2s;
+}
+
+/* Circular Risk Gauge */
+.risk-gauge-bg {
+  stroke: #eaefed;
+}
+
+.risk-gauge-fg {
+  stroke: #ba1a1a;
+  stroke-dasharray: 251.2;
+  transition: stroke-dashoffset 1s ease-out;
+}
+

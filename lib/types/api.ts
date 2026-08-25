@@ -13,6 +13,7 @@ export interface Place {
   id: PlaceId;
   name: string;
   capacity: number;
+  aliases?: string[];
 }
 
 export interface PlacesResponse {

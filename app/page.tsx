@@ -1,35 +1,21 @@
-/**
- * CrowdPulse Location-Search Landing Page (/)
- * Focuses on location search, example monitored venues, and privacy principles.
- * Directs users to /dashboard?placeId=<id> upon selecting or searching an authorized location.
- */
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Activity,
-  ArrowRight,
-  ShieldCheck,
-  Building,
-  Train,
-  Car,
-  Lock,
-  Sparkles,
-  CheckCircle2,
-} from 'lucide-react';
+import Link from 'next/link';
 import { PLACES } from '@/lib/places';
 import type { Place, PlaceId } from '@/lib/types/api';
-import { PlaceSearch } from '@/components/dashboard/PlaceSearch';
-import { SearchResults } from '@/components/dashboard/SearchResults';
+import { ShaderCanvas } from '@/components/visuals/ShaderCanvas';
+import { PulseWireframe } from '@/components/visuals/PulseWireframe';
+import { TopAppBar } from '@/components/layout/TopAppBar';
 
 export default function HomePage() {
   const router = useRouter();
   const [places, setPlaces] = useState<Place[]>(PLACES);
-  const [unauthorizedQuery, setUnauthorizedQuery] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isFocused, setIsFocused] = useState(false);
+  const [showOperatorModal, setShowOperatorModal] = useState(false);
 
-  // Fetch verified places from /api/places
   useEffect(() => {
     let isMounted = true;
     fetch('/api/places')
@@ -39,9 +25,7 @@ export default function HomePage() {
           setPlaces(data.places);
         }
       })
-      .catch(() => {
-        // Fallback to local PLACES
-      });
+      .catch(() => {});
 
     return () => {
       isMounted = false;
@@ -49,164 +33,356 @@ export default function HomePage() {
   }, []);
 
   const handleSelectPlace = (placeId: PlaceId) => {
-    setUnauthorizedQuery(null);
     router.push(`/dashboard?placeId=${encodeURIComponent(placeId)}`);
   };
 
-  const getLocationIcon = (id: PlaceId) => {
-    switch (id) {
-      case 'somnath-temple':
-      case 'mathura-janmabhoomi':
-        return Building;
-      case 'railway-station':
-        return Train;
-      case 'parking-zone':
-        return Car;
-      default:
-        return Activity;
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return;
+
+    // Find best match in places
+    const match = places.find(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q) ||
+        Boolean(p.aliases && p.aliases.some((a: string) => a.toLowerCase().includes(q)))
+    );
+
+    if (match) {
+      router.push(`/dashboard?placeId=${encodeURIComponent(match.id)}`);
+    } else {
+      router.push(`/dashboard?placeId=${encodeURIComponent(q)}`);
     }
   };
 
+  const filteredPlaces = searchQuery.trim()
+    ? places.filter(
+        (p) =>
+          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          Boolean(p.aliases && p.aliases.some((a: string) => a.toLowerCase().includes(searchQuery.toLowerCase())))
+      )
+    : places;
+
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-black dark:text-zinc-100 selection:bg-blue-500 selection:text-white">
-      {/* Header */}
-      <header className="border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/80">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
-              <Activity className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-                CrowdPulse
-              </span>
-              <span className="hidden sm:inline-block ml-2 text-xs text-zinc-500 dark:text-zinc-400">
-                Crowd Intelligence Platform
-              </span>
-            </div>
-          </div>
+    <div className="bg-background text-on-background min-h-screen relative overflow-x-hidden flex flex-col font-body-md antialiased">
+      {/* TopAppBar */}
+      <TopAppBar />
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-              Synthetic Demo Mode
-            </span>
-          </div>
-        </div>
-      </header>
+      {/* Main Content */}
+      <main className="flex-1 pt-[72px]">
+        {/* Hero Section */}
+        <section className="relative min-h-[88vh] flex items-center overflow-hidden px-4 md:px-8 py-12">
+          {/* Background Shader */}
+          <ShaderCanvas className="absolute inset-0 w-full h-full -z-20 opacity-35 mix-blend-multiply pointer-events-none" />
 
-      {/* Main Search Hero Area */}
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-        <div className="flex w-full flex-col items-center text-center">
-          {/* Eyebrow Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3.5 py-1.5 text-xs font-semibold text-blue-800 shadow-sm dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300">
-            <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-            <span>Search-Driven Crowd Telemetry</span>
-          </div>
+          {/* Subtle Topographic overlay */}
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
 
-          {/* Headline */}
-          <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl lg:text-6xl">
-            Predict crowds before they become <span className="text-blue-600 dark:text-blue-400">unsafe</span>.
-          </h1>
+          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10">
+            {/* Left Column: Search & Copy */}
+            <div className="lg:col-span-7 flex flex-col gap-6 z-20">
+              <div className="flex flex-col gap-3">
+                <span className="font-label-md text-xs text-primary tracking-widest uppercase bg-primary-container/20 w-fit px-3 py-1 rounded-full border border-primary/20 backdrop-blur-xs">
+                  CIVIC CONNECT
+                </span>
+                <h1 className="font-display-lg text-4xl sm:text-5xl lg:text-6xl text-on-surface font-bold tracking-tight">
+                  Predict crowds before they become unsafe.
+                </h1>
+                <p className="font-body-lg text-lg text-on-surface-variant max-w-2xl leading-relaxed">
+                  Search a monitored location to view live crowd intelligence, risk forecasts, and safer visiting guidance.
+                </p>
+              </div>
 
-          {/* Short Explanation */}
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-base">
-            A privacy-preserving crowd intelligence platform providing early surge forecasts,
-            capacity load monitoring, and actionable decision support for mass transit hubs, pilgrimage centers, and public facilities.
-          </p>
+              {/* Search Component */}
+              <div className="relative w-full max-w-xl">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="bg-surface-container-lowest/90 backdrop-blur-xl rounded-2xl p-2 border border-outline-variant/60 shadow-lg flex items-center gap-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all"
+                >
+                  <label className="sr-only" htmlFor="location-search">
+                    Search a monitored location
+                  </label>
+                  <div className="flex items-center flex-1 px-3">
+                    <span className="material-symbols-outlined text-outline text-[22px]">search</span>
+                    <input
+                      id="location-search"
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onFocus={() => setIsFocused(true)}
+                      onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                      placeholder="Try Somnath Temple, Mathura, or Railway Station"
+                      className="w-full bg-transparent border-none focus:outline-hidden focus:ring-0 font-body-md text-on-surface placeholder:text-outline-variant px-3 py-2 text-sm sm:text-base"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="bg-primary text-on-primary font-label-md px-5 py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-sm hover-lift flex items-center gap-1 shrink-0"
+                  >
+                    <span>Search</span>
+                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  </button>
+                </form>
 
-          {/* Location Search Bar Form */}
-          <div className="mt-8 w-full max-w-2xl">
-            <PlaceSearch
-              places={places}
-              onSelectPlace={handleSelectPlace}
-              onUnknownSearch={(q) => setUnauthorizedQuery(q)}
-              placeholder="Search by location name or alias (e.g. Somnath, Station, Parking)..."
-              size="large"
-              autoFocus
-            />
-          </div>
+                {/* Autocomplete Dropdown */}
+                {isFocused && (
+                  <div className="absolute top-full left-0 w-full mt-2 bg-surface-container-lowest rounded-2xl shadow-xl border border-surface-container-highest z-30 max-h-60 overflow-y-auto p-2">
+                    <div className="text-[11px] font-label-md text-outline px-3 py-1 uppercase tracking-wider">
+                      Monitored Venues ({filteredPlaces.length})
+                    </div>
+                    {filteredPlaces.length > 0 ? (
+                      filteredPlaces.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onMouseDown={() => handleSelectPlace(p.id)}
+                          className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-surface-container flex items-center justify-between transition-colors group"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="material-symbols-outlined text-primary text-[18px]">
+                              location_on
+                            </span>
+                            <span className="font-body-md text-sm font-semibold text-on-surface group-hover:text-primary">
+                              {p.name}
+                            </span>
+                          </div>
+                          <span className="text-xs text-outline font-label-md">
+                            {p.capacity.toLocaleString()} cap
+                          </span>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="px-3 py-3 text-xs text-on-surface-variant">
+                        No registered sensor cluster for &ldquo;{searchQuery}&rdquo;.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
-          {/* Unknown Search Alert Notification */}
-          {unauthorizedQuery && (
-            <div className="mt-4 w-full max-w-2xl text-left">
-              <SearchResults
-                unauthorizedQuery={unauthorizedQuery}
-                places={places}
-                onSelectPlace={handleSelectPlace}
-                onClearSearch={() => setUnauthorizedQuery(null)}
-              />
-            </div>
-          )}
-
-          {/* Example Supported Locations Section */}
-          <div className="mt-8 flex flex-col items-center gap-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              Example Supported Locations:
-            </span>
-
-            <div className="flex flex-wrap justify-center gap-2.5">
-              {places.map((place) => {
-                const IconComponent = getLocationIcon(place.id);
-                return (
+              {/* Quick Links / Trending */}
+              <div className="flex flex-wrap gap-2 items-center mt-1">
+                <span className="font-label-md text-xs text-outline font-semibold">Trending:</span>
+                {places.map((place) => (
                   <button
                     key={place.id}
                     type="button"
                     onClick={() => handleSelectPlace(place.id)}
-                    className="inline-flex items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-900 shadow-sm transition hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-blue-500 dark:hover:bg-blue-950/40 dark:hover:text-blue-200"
+                    className="font-body-sm text-xs text-on-surface-variant bg-surface-container-low hover:bg-surface-container hover:text-primary transition-all px-3 py-1.5 rounded-full border border-outline-variant/40 hover-lift flex items-center gap-1"
                   >
-                    <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-                      <IconComponent className="h-3.5 w-3.5" />
-                    </div>
                     <span>{place.name}</span>
-                    <span className="text-[10px] font-normal text-zinc-400 dark:text-zinc-500">
-                      ({place.capacity.toLocaleString()} cap)
-                    </span>
-                    <ArrowRight className="h-3 w-3 text-zinc-400" />
                   </button>
-                );
-              })}
-            </div>
-          </div>
+                ))}
+              </div>
 
-          {/* Privacy & Synthetic Guarantees Card */}
-          <div className="mt-12 w-full max-w-2xl rounded-2xl border border-zinc-200/90 bg-white/90 p-4 text-left shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60">
-            <div className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-zinc-100">
-              <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              <span>Privacy-First Architecture & Mathematical K-Anonymity</span>
+              {/* Trust Strip */}
+              <div className="flex items-center gap-2 mt-4 text-outline font-body-sm text-xs bg-surface-container-lowest/80 backdrop-blur-xs px-3.5 py-2 rounded-xl border border-outline-variant/30 w-fit">
+                <span className="material-symbols-outlined text-[18px] text-primary icon-fill">
+                  verified_user
+                </span>
+                <span>Synthetic aggregated demo data — no individual tracking</span>
+              </div>
             </div>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              CrowdPulse operates exclusively on simulated 15-minute aggregate telemetry buckets.
-              No individual identities, GPS tracks, browser cookies, phone numbers, or MAC addresses are collected or displayed.
-            </p>
+
+            {/* Right Column: 3D Visuals */}
+            <div className="lg:col-span-5 relative h-[460px] hidden lg:flex items-center justify-center perspective-1000">
+              {/* Glass Container */}
+              <div className="absolute inset-0 bg-surface/30 backdrop-blur-xs rounded-3xl border border-surface-container-highest shadow-2xl transform rotate-y-[-5deg] rotate-x-[5deg] scale-105" />
+
+              {/* 3D Wireframe Scene */}
+              <div className="absolute inset-4 rounded-2xl overflow-hidden bg-foundation-navy/5 flex items-center justify-center">
+                <PulseWireframe className="absolute inset-0 w-full h-full opacity-85" />
+              </div>
+
+              {/* Floating Civic Safety Preview Card */}
+              <div className="absolute -right-6 -bottom-6 w-72 bg-surface-container-lowest/95 backdrop-blur-md rounded-2xl p-4 shadow-2xl border-2 border-primary/25 z-20 transform rotate-[2deg] hover-lift">
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="font-label-md text-[10px] uppercase tracking-wider font-bold text-primary">
+                      Privacy-First Intelligence
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-bold text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full border border-surface-container-highest">
+                    K &ge; 10
+                  </span>
+                </div>
+                <div className="font-headline-sm text-base font-bold text-on-surface leading-snug">
+                  Predict Crowds. Protect Privacy.
+                </div>
+                <div className="flex justify-between items-center mt-3 pt-2.5 border-t border-surface-container-highest text-xs">
+                  <span className="text-on-surface-variant font-medium flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[15px] text-primary">verified_user</span>
+                    Predictive Safety Shield
+                  </span>
+                  <span className="font-bold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full text-[11px]">
+                    Live 24/7
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
+
+        {/* How CrowdPulse Works */}
+        <section className="py-16 bg-surface-container-lowest relative z-10 border-t border-outline-variant/20">
+          <div className="max-w-7xl mx-auto px-4 md:px-8">
+            <div className="text-center mb-12">
+              <h2 className="font-headline-lg text-2xl sm:text-3xl text-on-surface mb-2 font-bold">
+                How CrowdPulse Works
+              </h2>
+              <p className="font-body-md text-on-surface-variant max-w-xl mx-auto">
+                Translating complex urban data into intelligent, proactive oversight while preserving absolute privacy.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Step 1 */}
+              <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 hover-lift relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10 group-hover:bg-primary/10 transition-colors" />
+                <div className="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4 border border-outline-variant/50 text-primary">
+                  <span className="material-symbols-outlined text-[24px] icon-fill">sensors</span>
+                </div>
+                <h3 className="font-headline-sm text-lg text-on-surface mb-1 font-semibold">Signals</h3>
+                <p className="font-body-sm text-xs text-on-surface-variant leading-relaxed">
+                  Ingests multi-modal aggregate data streams from designated urban nodes and venues.
+                </p>
+              </div>
+
+              {/* Step 2 */}
+              <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 hover-lift relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-secondary-container/20 rounded-bl-full -z-10 group-hover:bg-secondary-container/40 transition-colors" />
+                <div className="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4 border border-outline-variant/50 text-tertiary">
+                  <span className="material-symbols-outlined text-[24px] icon-fill">shield_locked</span>
+                </div>
+                <h3 className="font-headline-sm text-lg text-on-surface mb-1 font-semibold">Privacy Aggregation</h3>
+                <p className="font-body-sm text-xs text-on-surface-variant leading-relaxed">
+                  Anonymizes and clusters data into 15-minute grids (K&ge;10), strictly preventing individual tracking.
+                </p>
+              </div>
+
+              {/* Step 3 */}
+              <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 hover-lift relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-tertiary-container/10 rounded-bl-full -z-10 group-hover:bg-tertiary-container/20 transition-colors" />
+                <div className="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4 border border-outline-variant/50 text-tertiary">
+                  <span className="material-symbols-outlined text-[24px] icon-fill">timeline</span>
+                </div>
+                <h3 className="font-headline-sm text-lg text-on-surface mb-1 font-semibold">AI Risk Forecast</h3>
+                <p className="font-body-sm text-xs text-on-surface-variant leading-relaxed">
+                  Predictive models calculate density pressure points and capacity thresholds 24h/7d in advance.
+                </p>
+              </div>
+
+              {/* Step 4 */}
+              <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 hover-lift relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-primary-container/10 rounded-bl-full -z-10 group-hover:bg-primary-container/20 transition-colors" />
+                <div className="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4 border border-outline-variant/50 text-primary">
+                  <span className="material-symbols-outlined text-[24px] icon-fill">verified_user</span>
+                </div>
+                <h3 className="font-headline-sm text-lg text-on-surface mb-1 font-semibold">Safer Action</h3>
+                <p className="font-body-sm text-xs text-on-surface-variant leading-relaxed">
+                  Disseminates actionable guidance for operational safety, gate diversion, and visitor planning.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-16 relative z-10 px-4 md:px-8">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* For Citizens */}
+            <div className="bg-surface/80 backdrop-blur-lg rounded-3xl p-8 border border-outline-variant/40 shadow-sm flex flex-col gap-4 hover-lift">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary text-[28px]">groups</span>
+                <h3 className="font-headline-md text-2xl text-on-surface font-bold">For Citizens</h3>
+              </div>
+              <p className="font-body-md text-sm text-on-surface-variant flex-grow leading-relaxed">
+                Plan your visits to civic and religious spaces safely. Check live crowd levels, optimal visit windows, and avoid peak congestion times.
+              </p>
+              <Link
+                href="/dashboard?placeId=somnath-temple"
+                className="font-label-md text-primary hover:text-primary-container transition-colors flex items-center gap-1 self-start mt-2 font-bold"
+              >
+                <span>Explore Public Crowd Outlook</span>
+                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </Link>
+            </div>
+
+            {/* For Authorities */}
+            <div className="bg-surface-container-high rounded-3xl p-8 border border-outline-variant/40 shadow-sm flex flex-col gap-4 hover-lift relative overflow-hidden">
+              <div className="relative z-10 flex flex-col h-full">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-tertiary text-[28px]">security</span>
+                  <h3 className="font-headline-md text-2xl text-on-surface font-bold">For Authorities</h3>
+                </div>
+                <p className="font-body-md text-sm text-on-surface-variant flex-grow mt-2 leading-relaxed">
+                  Access analytical risk forecasts, manage sensor telemetry clusters, and deploy queue-diversion protocols through the Guardian Architect suite.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowOperatorModal(true)}
+                  className="bg-foundation-navy text-surface-container-lowest font-label-md px-6 py-2.5 rounded-xl hover:bg-foundation-navy/90 transition-colors shadow-sm mt-4 self-start"
+                >
+                  Request Operator Access
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-zinc-200 bg-white py-6 dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-600 text-white">
-              <Activity className="h-3.5 w-3.5" />
+      {/* Operator Access Modal */}
+      {showOperatorModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foundation-navy/40 backdrop-blur-xs p-4">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 border border-surface-container-highest shadow-2xl relative">
+            <div className="flex justify-between items-center pb-3 border-b border-surface-container-highest">
+              <h3 className="font-headline-sm text-lg font-bold text-on-surface flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary">admin_panel_settings</span>
+                Operator Access Portal
+              </h3>
+              <button
+                onClick={() => setShowOperatorModal(false)}
+                className="text-on-surface-variant hover:text-on-surface p-1 rounded-lg"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
             </div>
-            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-              CrowdPulse
-            </span>
-            <span className="text-xs text-zinc-400 dark:text-zinc-500">
-              &copy; {new Date().getFullYear()} Synthetic Demo Data Platform.
-            </span>
+            <div className="py-4 space-y-3 text-sm text-on-surface-variant font-body-sm">
+              <p>
+                This demo currently operates in <strong>Synthetic Mode</strong> for hackathon review.
+                Full operator control room features and automated gate triggers are pre-configured in the live dashboard.
+              </p>
+              <div className="p-3 bg-surface-container rounded-xl text-xs">
+                <strong>Simulated Active Node:</strong> Somnath Temple Central Sector
+              </div>
+            </div>
+            <div className="flex gap-2 mt-2">
+              <button
+                onClick={() => {
+                  setShowOperatorModal(false);
+                  router.push('/dashboard?placeId=somnath-temple');
+                }}
+                className="flex-1 bg-primary text-on-primary font-label-md py-2.5 rounded-xl hover:bg-primary-container transition-colors text-center"
+              >
+                Open Somnath Control Panel
+              </button>
+            </div>
           </div>
+        </div>
+      )}
 
-          <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
-            <span className="flex items-center gap-1">
-              <Lock className="h-3 w-3 text-emerald-600" /> Zero Personal Tracking
-            </span>
-            <span>&bull;</span>
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="h-3 w-3 text-blue-600" /> K-Anonymity Active
-            </span>
+      {/* Footer */}
+      <footer className="border-t border-surface-container-highest bg-surface-container-low py-6 px-4 md:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant font-body-sm">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-[18px]">radar</span>
+            <span className="font-bold text-on-surface">CrowdPulse</span>
+            <span>&bull; Synthetic Aggregated Intelligence Demo</span>
           </div>
+          <div>Decision support — follow local authority protocols.</div>
         </div>
       </footer>
     </div>

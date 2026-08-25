@@ -15,7 +15,7 @@ import type {
   Season,
 } from '@/lib/types/api';
 import { getPlaceById } from '@/lib/places';
-import { somnathDiurnalCurve, getLocalHourFraction } from '@/lib/operating-hours';
+import { getLocalHourFraction, getPlaceDiurnalFraction } from '@/lib/operating-hours';
 
 export interface RawHistoricalRecord {
   timestamp: string;
@@ -49,7 +49,7 @@ function parseCSV(content: string): { headers: string[]; rows: string[][] } {
   return { headers, rows };
 }
 
-function loadForecastDatasets(): ForecastCache {
+export function loadForecastDatasets(): ForecastCache {
   const dataDir = path.join(process.cwd(), 'data');
   const historicalPath = path.join(dataDir, 'historical-footfall.csv');
   const searchPath = path.join(dataDir, 'search-signals.csv');
@@ -121,96 +121,78 @@ function calculateRiskLevel(predictedCount: number, capacity: number): RiskLevel
 }
 
 /**
- * Generates an explainable crowd forecast for the specified place and range.
+ * Generates an explainable crowd forecast for the specified place and range,
+ * starting from the current real-time hour and projecting forward in time.
  */
 export function getCrowdForecast(
   placeId: PlaceId,
   range: ForecastRange,
   season: Season = 'summer'
 ): CrowdForecastData | null {
-  const data = forecastCache || loadForecastDatasets();
   const place = getPlaceById(placeId);
-  const records = data.historicalByPlace.get(placeId);
-
-  if (!place || !records || records.length === 0) {
+  if (!place) {
     return null;
   }
 
-  const generatedAt = records[records.length - 1]?.timestamp || new Date().toISOString();
-  let selectedRecords: RawHistoricalRecord[] = [];
+  const now = Date.now();
+  const currentHourMs = now - (now % 3600000);
+  const capacity = place.capacity || 5000;
+  const forecastPoints: ForecastPoint[] = [];
 
   if (range === '24h') {
-    // Last 24 hours of data, sampled at hourly intervals (:00:00 timestamps)
-    // 24 hours = 96 intervals of 15-mins -> filter for top-of-hour
-    const lastDayRecords = records.slice(-96);
-    selectedRecords = lastDayRecords.filter((r) => r.timestamp.includes(':00:00'));
-    // Ensure we have exactly 24 points (or fallback to step of 4)
-    if (selectedRecords.length < 24) {
-      selectedRecords = [];
-      for (let i = 0; i < lastDayRecords.length; i += 4) {
-        selectedRecords.push(lastDayRecords[i]);
-      }
+    // Generate 24 hourly steps forward starting from current real-time hour
+    for (let i = 0; i < 24; i++) {
+      const ptTimeMs = currentHourMs + i * 3600000;
+      const localH = getLocalHourFraction(ptTimeMs, 5.5);
+      const demandFraction = getPlaceDiurnalFraction(placeId, localH, season);
+
+      // Search and calendar interest multiplier
+      const searchMultiplier = 1.0 + Math.min(0.22, demandFraction * 0.2);
+      const rawPredicted = Math.round(demandFraction * capacity * searchMultiplier);
+      const predictedCrowdCount = Math.max(15, rawPredicted);
+
+      const lowerBound = Math.max(0, Math.round(predictedCrowdCount * 0.9 - 10));
+      const upperBound = Math.round(predictedCrowdCount * 1.1 + 10);
+      const riskLevel = calculateRiskLevel(predictedCrowdCount, capacity);
+
+      forecastPoints.push({
+        timestamp: new Date(ptTimeMs).toISOString(),
+        predictedCrowdCount,
+        lowerBound,
+        upperBound,
+        riskLevel,
+      });
     }
   } else {
-    // 7-day range: sampled every 6 hours across the full 7-day history (28 points)
-    selectedRecords = records.filter(
-      (r) =>
-        r.timestamp.includes('T00:00:00') ||
-        r.timestamp.includes('T06:00:00') ||
-        r.timestamp.includes('T12:00:00') ||
-        r.timestamp.includes('T18:00:00')
-    );
-    if (selectedRecords.length < 28) {
-      selectedRecords = [];
-      const step = Math.floor(records.length / 28);
-      for (let i = 0; i < records.length; i += step) {
-        selectedRecords.push(records[i]);
-        if (selectedRecords.length === 28) break;
-      }
+    // 7-day range: 28 steps (every 6 hours across 7 days forward)
+    for (let i = 0; i < 28; i++) {
+      const ptTimeMs = currentHourMs + i * 6 * 3600000;
+      const localH = getLocalHourFraction(ptTimeMs, 5.5);
+      const demandFraction = getPlaceDiurnalFraction(placeId, localH, season);
+
+      const searchMultiplier = 1.0 + Math.min(0.25, demandFraction * 0.22);
+      const rawPredicted = Math.round(demandFraction * capacity * searchMultiplier);
+      const predictedCrowdCount = Math.max(15, rawPredicted);
+
+      const lowerBound = Math.max(0, Math.round(predictedCrowdCount * 0.88 - 15));
+      const upperBound = Math.round(predictedCrowdCount * 1.12 + 15);
+      const riskLevel = calculateRiskLevel(predictedCrowdCount, capacity);
+
+      forecastPoints.push({
+        timestamp: new Date(ptTimeMs).toISOString(),
+        predictedCrowdCount,
+        lowerBound,
+        upperBound,
+        riskLevel,
+      });
     }
   }
-
-  const forecastPoints: ForecastPoint[] = selectedRecords.map((rec) => {
-    const searchKey = `${rec.timestamp}_${placeId}`;
-    const searchSignal = data.searchMap.get(searchKey);
-    const searchScore = searchSignal ? searchSignal.search_interest_score : 20;
-
-    // Explainable formula: Base footfall modulated by search multiplier
-    const searchMultiplier = 1.0 + (Math.max(0, searchScore - 20) / 100) * 0.22;
-    let rawPredicted = Math.round(rec.expected_crowd_count * searchMultiplier);
-
-    // Apply seasonal modulation for Somnath Temple when winter is selected
-    if (placeId === 'somnath-temple' && season === 'winter') {
-      const utcMs = Date.parse(rec.timestamp);
-      const localH = getLocalHourFraction(utcMs, 5.5);
-      const summerFactor = Math.max(0.01, somnathDiurnalCurve(localH, 'summer'));
-      const winterFactor = somnathDiurnalCurve(localH, 'winter');
-      const seasonalRatio = winterFactor / summerFactor;
-      rawPredicted = Math.round(rawPredicted * seasonalRatio);
-    }
-
-    // Retain true forecasted demand (do not cap at capacity to allow UI overflow display)
-    const predictedCrowdCount = Math.max(12, rawPredicted);
-
-    const lowerBound = Math.max(0, Math.round(predictedCrowdCount * 0.9 - 10));
-    const upperBound = Math.round(predictedCrowdCount * 1.1 + 10);
-
-    const riskLevel = calculateRiskLevel(predictedCrowdCount, place.capacity);
-
-    return {
-      timestamp: rec.timestamp,
-      predictedCrowdCount,
-      lowerBound,
-      upperBound,
-      riskLevel,
-    };
-  });
 
   return {
     available: true,
     placeId,
     range,
-    generatedAt,
+    generatedAt: new Date(now).toISOString(),
     isSyntheticData: true,
     forecast: forecastPoints,
   };

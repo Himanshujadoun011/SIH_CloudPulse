@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CrowdPulse - Safety Dashboard</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Climate+Crisis:wght@400;500;700&amp;family=Comfortaa:wght@400;500;700&amp;family=IBM+Plex+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&amp;family=Manrope:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Custom Ambient Shadow for 3D Hover Lift */
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0px 12px 24px -8px rgba(15, 23, 42, 0.15);
+        }
+    </style>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-background": "#171d1c", "surface-container-lowest": "#ffffff", "on-secondary-fixed": "#131b2e", "tertiary-fixed": "#e1e0ff", "on-secondary-fixed-variant": "#3f465c", secondary: "#565e74", "surface-container-low": "#f0f5f2", "primary-fixed": "#89f5e7", "on-tertiary-container": "#fffbff", surface: "#f5faf8", "inverse-primary": "#6bd8cb", "inverse-surface": "#2c3130", "on-secondary-container": "#5c647a", "on-surface": "#171d1c", tertiary: "#4648d4", "surface-tint": "#006a61", "on-error": "#ffffff", "inverse-on-surface": "#edf2f0", "surface-bright": "#f5faf8", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#07006c", "error-container": "#ffdad6", "surface-container": "#eaefed", "primary-fixed-dim": "#6bd8cb", error: "#ba1a1a", "tertiary-container": "#6063ee", "on-error-container": "#93000a", "tertiary-fixed-dim": "#c0c1ff", "on-primary-fixed": "#00201d", "on-surface-variant": "#3d4947", "surface-container-high": "#e4e9e7", "outline-variant": "#bcc9c6", outline: "#6d7a77", "surface-container-highest": "#dee4e1", "on-tertiary-fixed-variant": "#2f2ebe", "on-secondary": "#ffffff", "surface-variant": "#dee4e1", "on-primary": "#ffffff", "surface-dim": "#d6dbd9", background: "#f5faf8", primary: "#00685f", "secondary-fixed": "#dae2fd", "primary-container": "#008378", "on-primary-fixed-variant": "#005049", "secondary-fixed-dim": "#bec6e0", "on-primary-container": "#f4fffc", "secondary-container": "#dae2fd"}, borderRadius: {DEFAULT: "0.5rem", lg: "1rem", xl: "1.5rem", full: "9999px"}, spacing: {"margin-mobile": "16px", xs: "4px", gutter: "24px", lg: "24px", xl: "40px", "margin-desktop": "32px", base: "4px", sm: "8px", "2xl": "64px", md: "16px"}, fontFamily: {"label-md": ["Hanken Grotesk"], "headline-sm": ["Manrope"], "body-lg": ["Hanken Grotesk"], "numeric-data": ["Manrope"], "body-md": ["Hanken Grotesk"], "body-sm": ["Hanken Grotesk"], "headline-lg": ["Manrope"], "headline-md": ["Manrope"], "display-lg": ["Manrope"], headline: ["Climate Crisis"], display: ["Climate Crisis"], body: ["Comfortaa"], label: ["IBM Plex Sans"]}, fontSize: {"label-md": ["12px", {lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600"}], "headline-sm": ["20px", {lineHeight: "28px", fontWeight: "600"}], "body-lg": ["18px", {lineHeight: "28px", fontWeight: "400"}], "numeric-data": ["24px", {lineHeight: "1", letterSpacing: "-0.01em", fontWeight: "500"}], "body-md": ["16px", {lineHeight: "24px", fontWeight: "400"}], "body-sm": ["14px", {lineHeight: "20px", fontWeight: "400"}], "headline-lg": ["32px", {lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600"}], "headline-md": ["24px", {lineHeight: "32px", fontWeight: "600"}], "display-lg": ["48px", {lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700"}]}}}};</script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen relative selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-desktop py-sm bg-surface/80 backdrop-blur-md bg-surface-container-low shadow-sm docked full-width border-none">
+<!-- Brand -->
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary text-[28px] icon-fill">radar</span>
+<span class="font-headline-md text-headline-md font-bold text-primary tracking-tight">CrowdPulse</span>
+</div>
+<!-- Navigation Links (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center gap-gutter">
+<!-- No active state applied as this is a pre-dashboard landing page -->
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-xs" href="#">Dashboard</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-xs" href="#">Forecasts</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-xs" href="#">Live Map</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-xs" href="#">Privacy</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-md">
+<div class="hidden lg:flex items-center gap-md mr-md border-r border-outline-variant pr-md">
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+                    Monitored Location
+                </span>
+</div>
+<button class="hidden md:flex font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors">Demo Mode</button>
+<div class="flex items-center gap-sm">
+<button aria-label="settings" class="p-xs text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button aria-label="help" class="p-xs text-on-surface-variant hover:text-primary transition-colors scale-95 active:scale-90">
+<span class="material-symbols-outlined">help</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-high ml-xs overflow-hidden border border-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">person</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-[80px]"> <!-- Padding for fixed header -->
+<!-- Hero Section -->
+<section class="relative min-h-[921px] flex items-center overflow-hidden">
+<!-- Background Shader -->
+<!-- STITCH_SHADER_START:ANIMATION_4 class="absolute inset-0 w-full h-full -z-20 opacity-40 mix-blend-multiply" -->
+<div class="absolute inset-0 w-full h-full -z-20 opacity-40 mix-blend-multiply" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_4" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_4');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+varying vec2 v_texCoord;
+
+float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    float n = noise(uv * 5.0 + u_time * 0.05);
+    float lines = sin(n * 20.0 + u_time * 0.1);
+    lines = smoothstep(0.0, 0.1, abs(lines));
+    
+    vec3 baseColor = vec3(0.058, 0.09, 0.165); // Deep navy
+    vec3 accentColor = vec3(0.05, 0.58, 0.53); // Teal
+    
+    vec3 color = mix(baseColor, accentColor * 0.3, 1.0 - lines);
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_4 -->
+<!-- Subtle Topographic overlay -->
+<div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent"></div>
+<div class="w-full max-w-7xl mx-auto px-margin-desktop grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center relative z-10">
+<!-- Left Column: Search & Copy -->
+<div class="lg:col-span-7 flex flex-col gap-lg z-20">
+<div class="flex flex-col gap-sm">
+<span class="font-label-md text-label-md text-primary tracking-widest uppercase bg-primary-container/20 w-fit px-md py-xs rounded-full border border-primary/20 backdrop-blur-sm">CIVIC CONNECT</span>
+<h1 class="font-display-lg text-display-lg text-on-surface">Predict crowds before they become unsafe.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+                            Search a monitored location to view live crowd intelligence, risk forecasts, and safer visiting guidance.
+                        </p>
+</div>
+<!-- Search Component -->
+<div class="mt-md bg-surface/80 backdrop-blur-xl rounded-2xl p-sm border border-outline-variant shadow-lg flex flex-col gap-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
+<label class="sr-only" for="location-search">Search a monitored location</label>
+<div class="flex items-center px-md">
+<span class="material-symbols-outlined text-outline">search</span>
+<input class="w-full bg-transparent border-none focus:ring-0 font-body-md text-body-md text-on-surface placeholder:text-outline-variant py-md px-md" id="location-search" placeholder="Try Somnath Temple, Mathura, or Railway Station" type="text"/>
+<button class="bg-primary text-on-primary font-label-md text-label-md px-lg py-md rounded-xl hover:bg-primary-container transition-colors shadow-sm hover-lift flex items-center gap-xs">
+                                Search
+                            </button>
+</div>
+</div>
+<!-- Quick Links -->
+<div class="flex flex-wrap gap-sm items-center mt-xs">
+<span class="font-label-md text-label-md text-outline">Trending:</span>
+<button class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container hover:bg-surface-container-high transition-colors px-md py-[6px] rounded-full border border-outline-variant/30">Somnath Temple</button>
+<button class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container hover:bg-surface-container-high transition-colors px-md py-[6px] rounded-full border border-outline-variant/30">Shri Krishna Janmasthan Temple Mathura</button>
+<button class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container hover:bg-surface-container-high transition-colors px-md py-[6px] rounded-full border border-outline-variant/30">Railway Station</button>
+<button class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container hover:bg-surface-container-high transition-colors px-md py-[6px] rounded-full border border-outline-variant/30">Parking Zone</button>
+</div>
+<!-- Trust Strip -->
+<div class="flex items-center gap-sm mt-lg text-outline font-body-sm text-body-sm bg-surface-container-lowest/50 backdrop-blur-sm p-sm rounded-lg border border-outline-variant/20 w-fit">
+<span class="material-symbols-outlined text-[20px] text-primary">security</span>
+                        Synthetic aggregated demo data — no individual tracking
+                    </div>
+</div>
+<!-- Right Column: Visuals -->
+<div class="lg:col-span-5 relative h-[500px] flex items-center justify-center hidden lg:flex perspective-1000">
+<!-- Glass Container -->
+<div class="absolute inset-0 bg-surface/30 backdrop-blur-[2px] rounded-3xl border border-surface-container-highest shadow-2xl transform rotate-y-[-5deg] rotate-x-[5deg] scale-105"></div>
+<!-- 3D Scene embedded within the glass container -->
+<div class="absolute inset-4 rounded-2xl overflow-hidden bg-inverse-surface/5">
+<!-- STITCH_THREEJS_START:ANIMATION_3 class="absolute inset-0 w-full h-full mix-blend-luminosity opacity-80" -->
+<div class="absolute inset-0 w-full h-full mix-blend-luminosity opacity-80" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_3" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_3');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  const width = container.clientWidth || window.innerWidth;
+const height = container.clientHeight || window.innerHeight;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+renderer.setSize(width, height);
+container.appendChild(renderer.domElement);
+
+const geometry = new THREE.IcosahedronGeometry(2, 2);
+const material = new THREE.MeshPhongMaterial({
+    color: 0x0d9488,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.6
+});
+const pulse = new THREE.Mesh(geometry, material);
+scene.add(pulse);
+
+const light = new THREE.PointLight(0xffffff, 1, 100);
+light.position.set(5, 5, 5);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0x404040));
+
+camera.position.z = 5;
+
+function animate() {
+    requestAnimationFrame(animate);
+    pulse.rotation.y += 0.005;
+    pulse.rotation.x += 0.002;
+    const s = 1.0 + Math.sin(Date.now() * 0.002) * 0.05;
+    pulse.scale.set(s, s, s);
+    renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+});
+
+animate();
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_3 -->
+</div>
+<!-- Premium Safety-Ops Image layered on top -->
+<div class="absolute -right-8 -bottom-8 w-64 h-64 rounded-2xl overflow-hidden shadow-2xl border-4 border-surface z-20 transform rotate-[3deg] hover-lift">
+<img alt="" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNkNOic7jjzwLdIo71V3FkMpQy2EDK2kstva4H6mKweG6KQ9Aj3SInYVr8y8V0ExJUxozFWSe12xUrXyu0cFmQSbt7wMdxRfjeRaASlfJzvWTpJ-ZHJ72uQ8gr63__gPQQC2kqML6uTNbblKSCbRujCoLBDFwjTLa1zlVXK-BWkE9drQydVZ4GWh9H4D1i3hryGxa7BsJuRRfPccbuH5C7sdznLVYUaolNyJV_oPX3lp6TdH21Z0ii4w"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Section -->
+<section class="py-2xl bg-surface-container-lowest relative z-10 border-t border-outline-variant/20">
+<div class="max-w-7xl mx-auto px-margin-desktop">
+<div class="text-center mb-xl">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-sm">How CrowdPulse Works</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Translating complex urban data into intelligent, proactive oversight.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg">
+<!-- Step 1 -->
+<div class="bg-surface rounded-2xl p-lg border border-outline-variant/30 hover-lift relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -z-10 group-hover:bg-primary/10 transition-colors"></div>
+<div class="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-md border border-outline-variant/50 text-primary">
+<span class="material-symbols-outlined icon-fill">sensors</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-xs">Signals</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ingests multi-modal data streams from designated urban nodes.</p>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface rounded-2xl p-lg border border-outline-variant/30 hover-lift relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-32 h-32 bg-secondary-container/20 rounded-bl-full -z-10 group-hover:bg-secondary-container/40 transition-colors"></div>
+<div class="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-md border border-outline-variant/50 text-tertiary">
+<span class="material-symbols-outlined icon-fill">shield_locked</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-xs">Privacy Aggregation</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Anonymizes and clusters data, strictly preventing individual tracking.</p>
+</div>
+<!-- Step 3 -->
+<div class="bg-surface rounded-2xl p-lg border border-outline-variant/30 hover-lift relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-32 h-32 bg-tertiary-container/10 rounded-bl-full -z-10 group-hover:bg-tertiary-container/20 transition-colors"></div>
+<div class="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-md border border-outline-variant/50 text-tertiary">
+<span class="material-symbols-outlined icon-fill">timeline</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-xs">AI Risk Forecast</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Predictive models calculate density and potential pressure points.</p>
+</div>
+<!-- Step 4 -->
+<div class="bg-surface rounded-2xl p-lg border border-outline-variant/30 hover-lift relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary-container/10 rounded-bl-full -z-10 group-hover:bg-primary-container/20 transition-colors"></div>
+<div class="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-md border border-outline-variant/50 text-primary">
+<span class="material-symbols-outlined icon-fill">verified_user</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-xs">Safer Action</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Disseminates actionable guidance for operational safety and visitor planning.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- CTA Section -->
+<section class="py-2xl relative z-10">
+<div class="max-w-7xl mx-auto px-margin-desktop grid grid-cols-1 md:grid-cols-2 gap-xl">
+<!-- For Citizens -->
+<div class="bg-surface/80 backdrop-blur-lg rounded-3xl p-xl border border-outline-variant/40 shadow-sm flex flex-col gap-md hover-lift">
+<h3 class="font-headline-md text-headline-md text-on-surface">For Citizens</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex-grow">Plan your visits to civic spaces safely. Check live crowd levels and view historical trends to avoid congestion.</p>
+<button class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors flex items-center gap-xs self-start mt-md">
+                        Explore Public Data <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+<!-- For Authorities -->
+<div class="bg-surface-container-high rounded-3xl p-xl border border-outline-variant/40 shadow-sm flex flex-col gap-md hover-lift relative overflow-hidden">
+<div class="absolute inset-0 bg-cover bg-center opacity-10 mix-blend-overlay" data-alt="Abstract architectural rendering of a smart city control room interface, high contrast, digital grid lines, sleek minimal aesthetic, deep blues and glowing teal accents."></div>
+<div class="relative z-10 flex flex-col h-full">
+<h3 class="font-headline-md text-headline-md text-on-surface">For Authorities</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex-grow">Access deep analytical tools, manage sensor nodes, and deploy rapid response protocols through the Guardian Architect suite.</p>
+<button class="bg-on-surface text-surface-container-lowest font-label-md text-label-md px-lg py-sm rounded-xl hover:bg-on-surface-variant transition-colors shadow-sm mt-lg self-start">
+                            Request Operator Access
+                        </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+</body></html>

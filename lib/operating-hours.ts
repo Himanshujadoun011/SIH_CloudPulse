@@ -237,3 +237,68 @@ export function getLocalHourFraction(utcMs: number, utcOffsetHours = 5.5): numbe
   return localDate.getUTCHours() + localDate.getUTCMinutes() / 60 + localDate.getUTCSeconds() / 3600;
 }
 
+/**
+ * Calculates normalized crowd demand (0.0 to 1.0) for any venue
+ * given local IST hour fraction (0.00 to 24.00) and season.
+ */
+export function getPlaceDiurnalFraction(
+  placeId: string,
+  localH: number,
+  season: 'summer' | 'winter' = 'summer'
+): number {
+  if (placeId === 'somnath-temple') {
+    return somnathDiurnalCurve(localH, season);
+  }
+
+  if (placeId === 'mathura-janmabhoomi') {
+    // 05:00 - 12:00 morning session
+    if (localH < 5.0) return 0.02;
+    if (localH >= 5.0 && localH < 7.0) return 0.1 + ((localH - 5.0) / 2.0) * 0.65;
+    if (localH >= 7.0 && localH <= 10.5) {
+      const peak = Math.exp(-Math.pow(localH - 8.5, 2) / 2.0);
+      return 0.72 + 0.18 * peak;
+    }
+    if (localH > 10.5 && localH < 12.0) return 0.45;
+    if (localH >= 12.0 && localH < 16.0) return 0.04; // Midday Temple Closure
+    if (localH >= 16.0 && localH < 18.0) return 0.25 + ((localH - 16.0) / 2.0) * 0.55;
+    if (localH >= 18.0 && localH <= 20.5) {
+      const ePeak = Math.exp(-Math.pow(localH - 19.2, 2) / 1.8);
+      return 0.78 + 0.16 * ePeak;
+    }
+    if (localH > 20.5 && localH <= 21.5) return 0.35;
+    return 0.02;
+  }
+
+  if (placeId === 'railway-station') {
+    // Train arrival schedule peaks
+    if (localH < 4.0) return 0.08;
+    if (localH >= 4.0 && localH < 7.0) return 0.25;
+    if (localH >= 7.0 && localH <= 10.5) {
+      const mPeak = Math.exp(-Math.pow(localH - 8.5, 2) / 1.5);
+      return 0.65 + 0.22 * mPeak;
+    }
+    if (localH > 10.5 && localH < 16.0) return 0.42;
+    if (localH >= 16.0 && localH <= 20.5) {
+      const ePeak = Math.exp(-Math.pow(localH - 18.0, 2) / 2.0);
+      return 0.68 + 0.24 * ePeak;
+    }
+    if (localH > 20.5 && localH < 23.0) return 0.35;
+    return 0.10;
+  }
+
+  // parking-zone
+  if (localH < 5.5) return 0.03;
+  if (localH >= 5.5 && localH < 7.0) return 0.2 + ((localH - 5.5) / 1.5) * 0.55;
+  if (localH >= 7.0 && localH <= 11.0) {
+    const peak = Math.exp(-Math.pow(localH - 8.5, 2) / 2.0);
+    return 0.6 + 0.22 * peak;
+  }
+  if (localH > 11.0 && localH < 16.0) return 0.32;
+  if (localH >= 16.0 && localH <= 21.0) {
+    const ePeak = Math.exp(-Math.pow(localH - 19.0, 2) / 2.2);
+    return 0.65 + 0.25 * ePeak;
+  }
+  if (localH > 21.0 && localH < 23.0) return 0.25;
+  return 0.04;
+}
+
