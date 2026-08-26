@@ -95,17 +95,17 @@ export function MapTimeController({
 
   return (
     <div
-      className="flex flex-col gap-3 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-4 shadow-sm backdrop-blur-md"
+      className="flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90"
       aria-label="24-Hour Forecast Heatmap Timeline Controller"
     >
       {/* Header Bar */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
-          <span className="text-xs font-bold uppercase tracking-wider text-on-surface font-headline-sm">
+          <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+          <span className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
             24-Hour Forecast Timeline
           </span>
-          <span className="rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[10px] font-bold text-primary">
+          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
             Asia/Kolkata (IST)
           </span>
         </div>
@@ -113,7 +113,7 @@ export function MapTimeController({
         {/* Current Time Badge & Risk Tier */}
         <div className="flex items-center gap-2">
           <div
-            className="flex items-center gap-1.5 rounded-lg border border-surface-container-highest bg-surface-container-low px-2.5 py-1 text-xs font-bold text-on-surface"
+            className="flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
             aria-live="polite"
           >
             <span>{isNow ? '🔴 Live / Now' : formattedIST}</span>
@@ -149,11 +149,11 @@ export function MapTimeController({
           aria-valuemax={Math.max(0, totalPoints - 1)}
           aria-valuenow={selectedIndex}
           aria-valuetext={`Forecast time: ${formattedIST}, predicted risk: ${currentRisk}`}
-          className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-surface-container-highest accent-primary transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-blue-600 transition hover:bg-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-zinc-700 dark:accent-blue-500 dark:hover:bg-zinc-600"
         />
 
         {/* Timeline Tick Labels */}
-        <div className="flex justify-between text-[10px] font-medium text-on-surface-variant">
+        <div className="flex justify-between text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
           <span>Now ({formatToIST(forecast[0]?.timestamp)})</span>
           <span>+12 Hours</span>
           <span>+24 Hours ({formatToIST(forecast[totalPoints - 1]?.timestamp)})</span>
@@ -161,74 +161,69 @@ export function MapTimeController({
       </div>
 
       {/* Action Buttons Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-container-highest pt-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
         <div className="flex items-center gap-1.5">
           {/* Play / Pause */}
           <button
             type="button"
             onClick={onTogglePlay}
             disabled={isLoading}
-            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold shadow-xs transition-all ${
+            aria-label={isPlaying ? 'Pause 24-hour timeline demo playback' : 'Play 24-hour timeline demo playback'}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               isPlaying
-                ? 'bg-amber-500 text-white hover:bg-amber-600'
-                : 'bg-primary text-on-primary hover:bg-primary-container'
+                ? 'bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600'
+                : 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600'
             }`}
-            aria-label={isPlaying ? 'Pause 24-hour simulation' : 'Play 24-hour simulation'}
           >
             {isPlaying ? (
               <>
-                <Pause className="h-3.5 w-3.5" />
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Pause</span>
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                <span>Auto Play</span>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Play 24h Demo</span>
               </>
             )}
           </button>
 
-          {/* Reset to Now */}
-          <button
-            type="button"
-            onClick={handleNow}
-            disabled={isNow || isLoading}
-            className="inline-flex items-center gap-1 rounded-lg border border-surface-container-highest bg-surface-container-low px-2.5 py-1.5 text-xs font-bold text-on-surface hover:bg-surface-container disabled:opacity-40"
-            aria-label="Reset timeline to live / current time"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Live / Now</span>
-          </button>
-        </div>
-
-        {/* Step Navigation */}
-        <div className="flex items-center gap-1">
+          {/* Previous Hour */}
           <button
             type="button"
             onClick={handlePrev}
-            disabled={selectedIndex === 0 || isLoading}
-            className="inline-flex items-center gap-0.5 rounded-lg border border-surface-container-highest bg-surface-container-low p-1.5 text-xs font-semibold text-on-surface hover:bg-surface-container disabled:opacity-40"
-            aria-label="Step back 1 hour"
+            disabled={isLoading || selectedIndex === 0}
+            aria-label="Previous Hour in forecast timeline"
+            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
           >
-            <ChevronLeft className="h-4 w-4" />
-            <span className="hidden sm:inline pr-1">-1h</span>
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>-1h</span>
           </button>
 
-          <span className="px-2 text-[11px] font-bold text-on-surface-variant font-mono">
-            {selectedIndex + 1} / {totalPoints}
-          </span>
-
+          {/* Next Hour */}
           <button
             type="button"
             onClick={handleNext}
-            disabled={selectedIndex === totalPoints - 1 || isLoading}
-            className="inline-flex items-center gap-0.5 rounded-lg border border-surface-container-highest bg-surface-container-low p-1.5 text-xs font-semibold text-on-surface hover:bg-surface-container disabled:opacity-40"
-            aria-label="Step forward 1 hour"
+            disabled={isLoading || selectedIndex >= totalPoints - 1}
+            aria-label="Next Hour in forecast timeline"
+            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
           >
-            <span className="hidden sm:inline pl-1">+1h</span>
-            <ChevronRight className="h-4 w-4" />
+            <span>+1h</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
+
+        {/* Reset to Now */}
+        <button
+          type="button"
+          onClick={handleNow}
+          disabled={isLoading || isNow}
+          aria-label="Reset heatmap timeline to Live Current Hour"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Reset to Now</span>
+        </button>
       </div>
     </div>
   );
