@@ -575,35 +575,6 @@ function DashboardContent() {
                       setMapHoverDensity(data);
                     }}
                   />
-
-                  {/* Concentric Density Rings Pulse */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-                    <div className="relative">
-                      <div className="density-ring ring-1" />
-                      <div className="density-ring ring-2" />
-                      <div className="density-ring ring-3" />
-                      <div
-                        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-surface-container-lowest transition-colors duration-500"
-                        style={{
-                          backgroundColor:
-                            currentRiskLevel === 'Critical'
-                              ? '#ba1a1a'
-                              : currentRiskLevel === 'High'
-                              ? '#f97316'
-                              : currentRiskLevel === 'Moderate'
-                              ? '#f59e0b'
-                              : '#00685f',
-                          boxShadow: `0 0 15px ${
-                            currentRiskLevel === 'Critical'
-                              ? 'rgba(186,26,26,0.8)'
-                              : currentRiskLevel === 'High'
-                              ? 'rgba(249,115,22,0.8)'
-                              : 'rgba(0,104,95,0.8)'
-                          }`,
-                        }}
-                      />
-                    </div>
-                  </div>
                 </div>
 
                 {/* Interactive 24-Hour Forecast Horizon Ribbon */}
