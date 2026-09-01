@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, Suspense, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams, useRouter } from 'next/navigation';
 import {
   Radar,
   Radio,
@@ -13,7 +13,13 @@ import {
   X,
   ChevronRight,
   Sliders,
+  LogIn,
+  LogOut,
+  Sparkles,
+  ChevronDown,
 } from 'lucide-react';
+import { useAuth } from '@/lib/auth/auth-context';
+import type { UserRole } from '@/lib/types/auth';
 
 interface TopAppBarProps {
   currentPlaceName?: string;
@@ -23,12 +29,29 @@ interface TopAppBarProps {
 function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = true }: TopAppBarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const placeIdParam = searchParams.get('placeId') || 'somnath-temple';
+
+  const { user, session, logout, switchRole } = useAuth();
 
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentTimeStr, setCurrentTimeStr] = useState<string>('');
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setProfileDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   React.useEffect(() => {
     const updateTime = () => {
@@ -60,7 +83,26 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
     if (itemPath === '/forecast' && pathname === '/forecast') return true;
     if (itemPath === '/map' && pathname === '/map') return true;
     if (itemPath === '/privacy' && pathname === '/privacy') return true;
+    if (itemPath === '/profile' && pathname === '/profile') return true;
+    if (itemPath === '/settings' && pathname === '/settings') return true;
     return false;
+  };
+
+  const roleBadgeStyle = (role?: UserRole) => {
+    switch (role) {
+      case 'admin':
+        return 'bg-error/15 text-error border-error/30';
+      case 'operator':
+        return 'bg-primary/15 text-primary border-primary/30';
+      default:
+        return 'bg-secondary/15 text-secondary border-secondary/30';
+    }
+  };
+
+  const handleSignOut = async () => {
+    setProfileDropdownOpen(false);
+    await logout();
+    router.push('/login');
   };
 
   return (
@@ -125,15 +167,14 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
 
           {/* Action Icons */}
           <div className="flex items-center gap-1 text-on-surface-variant">
-            <button
-              type="button"
+            <Link
+              href="/settings"
               aria-label="System Settings"
-              onClick={() => setShowSettings((v) => !v)}
               className="p-1.5 rounded-full hover:bg-surface-container-high hover:text-primary transition-all scale-95 active:scale-90"
               title="Settings"
             >
               <Settings aria-hidden="true" className="h-4 w-4" />
-            </button>
+            </Link>
 
             <button
               type="button"
@@ -146,11 +187,149 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
             </button>
           </div>
 
-          {/* Operator Profile Avatar */}
-          <div className="w-8 h-8 rounded-full border border-primary/30 overflow-hidden bg-surface-container-high flex items-center justify-center shadow-xs">
-            <div className="w-full h-full bg-gradient-to-br from-primary/20 via-surface-container to-secondary/30 flex items-center justify-center">
-              <User aria-hidden="true" className="h-4 w-4 text-primary" />
-            </div>
+          {/* Profile & Auth Area */}
+          <div className="relative" ref={dropdownRef}>
+            {session.isAuthenticated && user ? (
+              <button
+                type="button"
+                onClick={() => setProfileDropdownOpen((prev) => !prev)}
+                className="flex items-center gap-2 p-1 rounded-full hover:bg-surface-container-high transition-all border border-primary/20 shadow-xs active:scale-95"
+                aria-label="Open User Profile Menu"
+              >
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/30 via-primary/10 to-surface-container flex items-center justify-center font-bold text-xs text-primary border border-primary/30">
+                  {user.avatar || 'OP'}
+                </div>
+                <ChevronDown aria-hidden="true" className="h-3 w-3 text-on-surface-variant hidden sm:block pr-0.5" />
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-1.5 bg-primary text-on-primary font-label-md text-xs font-bold px-3 py-1.5 rounded-xl hover:bg-primary-container transition-all shadow-xs"
+              >
+                <LogIn aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Sign In</span>
+              </Link>
+            )}
+
+            {/* Profile Dropdown Menu */}
+            {profileDropdownOpen && user && (
+              <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-surface-container-lowest border border-surface-container-highest shadow-2xl p-3 z-50 animate-in fade-in zoom-in-95">
+                {/* Header User Card */}
+                <div className="pb-3 border-b border-surface-container-highest">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-primary-container/20 text-primary font-bold text-xs flex items-center justify-center border border-primary/25">
+                      {user.avatar}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-label-md text-xs font-bold text-on-surface truncate">
+                        {user.name}
+                      </p>
+                      <p className="text-[11px] text-on-surface-variant font-mono truncate">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between">
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase ${roleBadgeStyle(
+                        user.role
+                      )}`}
+                    >
+                      {user.role === 'admin' ? 'Commander (Admin)' : user.role === 'operator' ? 'Operator' : 'Visitor'}
+                    </span>
+                    <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Demo Session
+                    </span>
+                  </div>
+                </div>
+
+                {/* Quick Role Switcher (for hackathon demo testing) */}
+                <div className="py-2.5 border-b border-surface-container-highest">
+                  <p className="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider mb-1.5 flex items-center gap-1">
+                    <Sparkles aria-hidden="true" className="h-3 w-3 text-primary" />
+                    <span>Switch Demo Persona</span>
+                  </p>
+                  <div className="grid grid-cols-3 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchRole('admin');
+                        setProfileDropdownOpen(false);
+                      }}
+                      className={`text-[10px] font-bold py-1 px-1.5 rounded-lg border text-center transition-all ${
+                        user.role === 'admin'
+                          ? 'bg-error/15 text-error border-error/40 shadow-xs'
+                          : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
+                      }`}
+                    >
+                      Admin
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchRole('operator');
+                        setProfileDropdownOpen(false);
+                      }}
+                      className={`text-[10px] font-bold py-1 px-1.5 rounded-lg border text-center transition-all ${
+                        user.role === 'operator'
+                          ? 'bg-primary/15 text-primary border-primary/40 shadow-xs'
+                          : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
+                      }`}
+                    >
+                      Operator
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        switchRole('visitor');
+                        setProfileDropdownOpen(false);
+                      }}
+                      className={`text-[10px] font-bold py-1 px-1.5 rounded-lg border text-center transition-all ${
+                        user.role === 'visitor'
+                          ? 'bg-secondary/15 text-secondary border-secondary/40 shadow-xs'
+                          : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
+                      }`}
+                    >
+                      Visitor
+                    </button>
+                  </div>
+                </div>
+
+                {/* Navigation Links */}
+                <div className="py-1.5 space-y-0.5 text-xs font-medium">
+                  <Link
+                    href="/profile"
+                    onClick={() => setProfileDropdownOpen(false)}
+                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-on-surface hover:bg-surface-container transition-all"
+                  >
+                    <User aria-hidden="true" className="h-4 w-4 text-primary" />
+                    <span>User Profile &amp; Venues</span>
+                  </Link>
+
+                  <Link
+                    href="/settings"
+                    onClick={() => setProfileDropdownOpen(false)}
+                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-on-surface hover:bg-surface-container transition-all"
+                  >
+                    <Settings aria-hidden="true" className="h-4 w-4 text-primary" />
+                    <span>System Settings</span>
+                  </Link>
+                </div>
+
+                {/* Sign Out Button */}
+                <div className="pt-2 border-t border-surface-container-highest">
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-xs font-bold text-error bg-error/10 hover:bg-error/20 transition-all"
+                  >
+                    <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>Sign Out (Demo)</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -171,7 +350,28 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed top-[57px] left-0 w-full bg-surface-container-lowest/95 backdrop-blur-lg border-b border-surface-container-highest z-40 p-4 shadow-xl flex flex-col gap-3">
+        <div className="md:hidden fixed top-[57px] left-0 w-full bg-surface-container-lowest/95 backdrop-blur-lg border-b border-surface-container-highest z-40 p-4 shadow-xl flex flex-col gap-2">
+          {user && (
+            <div className="p-3 bg-surface-container rounded-2xl flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-primary/20 text-primary font-bold text-xs flex items-center justify-center">
+                  {user.avatar}
+                </div>
+                <div>
+                  <p className="font-label-md text-xs font-bold text-on-surface">{user.name}</p>
+                  <p className="text-[10px] text-on-surface-variant font-mono">{user.role.toUpperCase()}</p>
+                </div>
+              </div>
+              <Link
+                href="/profile"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-xs text-primary font-bold hover:underline"
+              >
+                Profile
+              </Link>
+            </div>
+          )}
+
           {navItems.map((item) => {
             const active = isActive(item.path);
             return (
@@ -190,6 +390,36 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
               </Link>
             );
           })}
+
+          <div className="pt-2 border-t border-surface-container-highest flex gap-2">
+            <Link
+              href="/settings"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex-1 text-center py-2 bg-surface-container text-on-surface text-xs font-semibold rounded-xl"
+            >
+              Settings
+            </Link>
+            {session.isAuthenticated ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleSignOut();
+                }}
+                className="flex-1 text-center py-2 bg-error/10 text-error text-xs font-semibold rounded-xl"
+              >
+                Sign Out
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex-1 text-center py-2 bg-primary text-on-primary text-xs font-bold rounded-xl"
+              >
+                Sign In
+              </Link>
+            )}
+          </div>
         </div>
       )}
 

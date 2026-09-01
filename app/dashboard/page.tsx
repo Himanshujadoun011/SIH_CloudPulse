@@ -32,6 +32,7 @@ import { ErrorState } from '@/components/dashboard/ErrorState';
 import { EmptyState } from '@/components/dashboard/EmptyState';
 import { PLACES, isValidPlaceId } from '@/lib/places';
 import { searchPlaces } from '@/lib/place-search';
+import { useAuth } from '@/lib/auth/auth-context';
 import type {
   Place,
   PlaceId,
@@ -47,6 +48,7 @@ import type {
 function DashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
   const [places, setPlaces] = useState<Place[]>(PLACES);
 
   // Read query params
@@ -305,6 +307,13 @@ function DashboardContent() {
   const searchScore = liveData?.searchInterestScore ?? 78;
 
   const handleDispatchAction = (title: string, actionType: string, reliefFraction: number) => {
+    if (user?.role === 'visitor') {
+      showToast(
+        '🔒 Operator or Commander authorization required. Click top-right avatar to switch demo role.',
+        'info'
+      );
+      return;
+    }
     setIsDispatching(true);
     setTimeout(() => {
       setIsDispatching(false);

@@ -22,13 +22,21 @@ import type { Place, PlaceId } from '@/lib/types/api';
 import { ShaderCanvas } from '@/components/visuals/ShaderCanvas';
 import { PulseWireframe } from '@/components/visuals/PulseWireframe';
 import { TopAppBar } from '@/components/layout/TopAppBar';
+import { useAuth } from '@/lib/auth/auth-context';
 
 export default function HomePage() {
   const router = useRouter();
+  const { session } = useAuth();
   const [places, setPlaces] = useState<Place[]>(PLACES);
   const [searchQuery, setSearchQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const [showOperatorModal, setShowOperatorModal] = useState(false);
+
+  useEffect(() => {
+    if (!session.isAuthenticated) {
+      router.replace('/login');
+    }
+  }, [session.isAuthenticated, router]);
 
   useEffect(() => {
     let isMounted = true;
@@ -78,6 +86,19 @@ export default function HomePage() {
           Boolean(p.aliases && p.aliases.some((a: string) => a.toLowerCase().includes(searchQuery.toLowerCase())))
       )
     : places;
+
+  if (!session.isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
+          <span className="font-body-sm text-xs text-on-surface-variant font-medium">
+            Redirecting to CrowdPulse Login...
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background text-on-background min-h-screen relative overflow-x-hidden flex flex-col font-body-md antialiased">
