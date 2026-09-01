@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Calendar, Sun, Snowflake } from 'lucide-react';
 import type { Season } from '@/lib/types/api';
 
 interface SeasonSelectorProps {
@@ -18,7 +19,7 @@ export function SeasonSelector({
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div className="flex items-center gap-2.5">
         <div className="w-8 h-8 rounded-xl bg-primary-container/20 text-primary flex items-center justify-center border border-primary/20">
-          <span className="material-symbols-outlined text-[18px]">routine</span>
+          <Calendar aria-hidden="true" className="h-4 w-4 text-primary" />
         </div>
         <div>
           <span className="font-label-md text-xs font-bold text-on-surface block">
@@ -47,7 +48,7 @@ export function SeasonSelector({
               : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[16px] text-amber-500">wb_sunny</span>
+          <Sun aria-hidden="true" className="h-3.5 w-3.5 text-amber-500" />
           <span>Summer Schedule</span>
         </button>
 
@@ -63,7 +64,7 @@ export function SeasonSelector({
               : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[16px] text-tertiary">ac_unit</span>
+          <Snowflake aria-hidden="true" className="h-3.5 w-3.5 text-tertiary" />
           <span>Winter Schedule</span>
         </button>
       </div>

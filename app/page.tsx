@@ -3,6 +3,20 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import {
+  Search,
+  ArrowRight,
+  MapPin,
+  ShieldCheck,
+  Radio,
+  Shield,
+  TrendingUp,
+  Users,
+  Lock,
+  X,
+  Radar,
+  CheckCircle2,
+} from 'lucide-react';
 import { PLACES } from '@/lib/places';
 import type { Place, PlaceId } from '@/lib/types/api';
 import { ShaderCanvas } from '@/components/visuals/ShaderCanvas';
@@ -84,7 +98,7 @@ export default function HomePage() {
             {/* Left Column: Search & Copy */}
             <div className="lg:col-span-7 flex flex-col gap-6 z-20">
               <div className="flex flex-col gap-3">
-                <span className="font-label-md text-xs text-primary tracking-widest uppercase bg-primary-container/20 w-fit px-3 py-1 rounded-full border border-primary/20 backdrop-blur-xs">
+                <span className="font-label-md text-xs text-primary tracking-widest uppercase bg-primary-container/20 w-fit px-3 py-1 rounded-full border border-primary/20 backdrop-blur-xs font-semibold">
                   CIVIC CONNECT
                 </span>
                 <h1 className="font-display-lg text-4xl sm:text-5xl lg:text-6xl text-on-surface font-bold tracking-tight">
@@ -105,7 +119,7 @@ export default function HomePage() {
                     Search a monitored location
                   </label>
                   <div className="flex items-center flex-1 px-3">
-                    <span className="material-symbols-outlined text-outline text-[22px]">search</span>
+                    <Search aria-hidden="true" className="h-5 w-5 text-outline shrink-0" />
                     <input
                       id="location-search"
                       type="text"
@@ -119,17 +133,17 @@ export default function HomePage() {
                   </div>
                   <button
                     type="submit"
-                    className="bg-primary text-on-primary font-label-md px-5 py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-sm hover-lift flex items-center gap-1 shrink-0"
+                    className="bg-primary text-on-primary font-label-md px-5 py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-sm hover-lift flex items-center gap-1 shrink-0 font-semibold"
                   >
                     <span>Search</span>
-                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </form>
 
                 {/* Autocomplete Dropdown */}
                 {isFocused && (
                   <div className="absolute top-full left-0 w-full mt-2 bg-surface-container-lowest rounded-2xl shadow-xl border border-surface-container-highest z-30 max-h-60 overflow-y-auto p-2">
-                    <div className="text-[11px] font-label-md text-outline px-3 py-1 uppercase tracking-wider">
+                    <div className="text-[11px] font-label-md text-outline px-3 py-1 uppercase tracking-wider font-bold">
                       Monitored Venues ({filteredPlaces.length})
                     </div>
                     {filteredPlaces.length > 0 ? (
@@ -141,9 +155,7 @@ export default function HomePage() {
                           className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-surface-container flex items-center justify-between transition-colors group"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-primary text-[18px]">
-                              location_on
-                            </span>
+                            <MapPin aria-hidden="true" className="h-4 w-4 text-primary shrink-0" />
                             <span className="font-body-md text-sm font-semibold text-on-surface group-hover:text-primary">
                               {p.name}
                             </span>
@@ -170,7 +182,7 @@ export default function HomePage() {
                     key={place.id}
                     type="button"
                     onClick={() => handleSelectPlace(place.id)}
-                    className="font-body-sm text-xs text-on-surface-variant bg-surface-container-low hover:bg-surface-container hover:text-primary transition-all px-3 py-1.5 rounded-full border border-outline-variant/40 hover-lift flex items-center gap-1"
+                    className="font-body-sm text-xs text-on-surface-variant bg-surface-container-low hover:bg-surface-container hover:text-primary transition-all px-3 py-1.5 rounded-full border border-outline-variant/40 hover-lift flex items-center gap-1 font-medium"
                   >
                     <span>{place.name}</span>
                   </button>
@@ -179,9 +191,7 @@ export default function HomePage() {
 
               {/* Trust Strip */}
               <div className="flex items-center gap-2 mt-4 text-outline font-body-sm text-xs bg-surface-container-lowest/80 backdrop-blur-xs px-3.5 py-2 rounded-xl border border-outline-variant/30 w-fit">
-                <span className="material-symbols-outlined text-[18px] text-primary icon-fill">
-                  verified_user
-                </span>
+                <ShieldCheck aria-hidden="true" className="h-4 w-4 text-primary shrink-0" />
                 <span>Synthetic aggregated demo data — no individual tracking</span>
               </div>
             </div>
@@ -214,7 +224,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex justify-between items-center mt-3 pt-2.5 border-t border-surface-container-highest text-xs">
                   <span className="text-on-surface-variant font-medium flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[15px] text-primary">verified_user</span>
+                    <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
                     Predictive Safety Shield
                   </span>
                   <span className="font-bold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full text-[11px]">
@@ -243,7 +253,7 @@ export default function HomePage() {
               <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 hover-lift relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10 group-hover:bg-primary/10 transition-colors" />
                 <div className="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4 border border-outline-variant/50 text-primary">
-                  <span className="material-symbols-outlined text-[24px] icon-fill">sensors</span>
+                  <Radio aria-hidden="true" className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-headline-sm text-lg text-on-surface mb-1 font-semibold">Signals</h3>
                 <p className="font-body-sm text-xs text-on-surface-variant leading-relaxed">
@@ -255,7 +265,7 @@ export default function HomePage() {
               <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 hover-lift relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-secondary-container/20 rounded-bl-full -z-10 group-hover:bg-secondary-container/40 transition-colors" />
                 <div className="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4 border border-outline-variant/50 text-tertiary">
-                  <span className="material-symbols-outlined text-[24px] icon-fill">shield_locked</span>
+                  <Lock aria-hidden="true" className="h-6 w-6 text-tertiary" />
                 </div>
                 <h3 className="font-headline-sm text-lg text-on-surface mb-1 font-semibold">Privacy Aggregation</h3>
                 <p className="font-body-sm text-xs text-on-surface-variant leading-relaxed">
@@ -267,7 +277,7 @@ export default function HomePage() {
               <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 hover-lift relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-tertiary-container/10 rounded-bl-full -z-10 group-hover:bg-tertiary-container/20 transition-colors" />
                 <div className="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4 border border-outline-variant/50 text-tertiary">
-                  <span className="material-symbols-outlined text-[24px] icon-fill">timeline</span>
+                  <TrendingUp aria-hidden="true" className="h-6 w-6 text-tertiary" />
                 </div>
                 <h3 className="font-headline-sm text-lg text-on-surface mb-1 font-semibold">AI Risk Forecast</h3>
                 <p className="font-body-sm text-xs text-on-surface-variant leading-relaxed">
@@ -279,7 +289,7 @@ export default function HomePage() {
               <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 hover-lift relative overflow-hidden group">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-primary-container/10 rounded-bl-full -z-10 group-hover:bg-primary-container/20 transition-colors" />
                 <div className="w-12 h-12 bg-surface-container rounded-xl flex items-center justify-center mb-4 border border-outline-variant/50 text-primary">
-                  <span className="material-symbols-outlined text-[24px] icon-fill">verified_user</span>
+                  <CheckCircle2 aria-hidden="true" className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-headline-sm text-lg text-on-surface mb-1 font-semibold">Safer Action</h3>
                 <p className="font-body-sm text-xs text-on-surface-variant leading-relaxed">
@@ -296,7 +306,7 @@ export default function HomePage() {
             {/* For Citizens */}
             <div className="bg-surface/80 backdrop-blur-lg rounded-3xl p-8 border border-outline-variant/40 shadow-sm flex flex-col gap-4 hover-lift">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[28px]">groups</span>
+                <Users aria-hidden="true" className="h-7 w-7 text-primary" />
                 <h3 className="font-headline-md text-2xl text-on-surface font-bold">For Citizens</h3>
               </div>
               <p className="font-body-md text-sm text-on-surface-variant flex-grow leading-relaxed">
@@ -307,7 +317,7 @@ export default function HomePage() {
                 className="font-label-md text-primary hover:text-primary-container transition-colors flex items-center gap-1 self-start mt-2 font-bold"
               >
                 <span>Explore Public Crowd Outlook</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </div>
 
@@ -315,7 +325,7 @@ export default function HomePage() {
             <div className="bg-surface-container-high rounded-3xl p-8 border border-outline-variant/40 shadow-sm flex flex-col gap-4 hover-lift relative overflow-hidden">
               <div className="relative z-10 flex flex-col h-full">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-tertiary text-[28px]">security</span>
+                  <Shield aria-hidden="true" className="h-7 w-7 text-tertiary" />
                   <h3 className="font-headline-md text-2xl text-on-surface font-bold">For Authorities</h3>
                 </div>
                 <p className="font-body-md text-sm text-on-surface-variant flex-grow mt-2 leading-relaxed">
@@ -324,7 +334,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setShowOperatorModal(true)}
-                  className="bg-foundation-navy text-surface-container-lowest font-label-md px-6 py-2.5 rounded-xl hover:bg-foundation-navy/90 transition-colors shadow-sm mt-4 self-start"
+                  className="bg-foundation-navy text-surface-container-lowest font-label-md px-6 py-2.5 rounded-xl hover:bg-foundation-navy/90 transition-colors shadow-sm mt-4 self-start font-semibold"
                 >
                   Request Operator Access
                 </button>
@@ -337,17 +347,18 @@ export default function HomePage() {
       {/* Operator Access Modal */}
       {showOperatorModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foundation-navy/40 backdrop-blur-xs p-4">
-          <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 border border-surface-container-highest shadow-2xl relative">
+          <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 border border-surface-container-highest shadow-2xl relative animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center pb-3 border-b border-surface-container-highest">
               <h3 className="font-headline-sm text-lg font-bold text-on-surface flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">admin_panel_settings</span>
+                <ShieldCheck aria-hidden="true" className="h-5 w-5 text-primary" />
                 Operator Access Portal
               </h3>
               <button
                 onClick={() => setShowOperatorModal(false)}
                 className="text-on-surface-variant hover:text-on-surface p-1 rounded-lg"
+                aria-label="Close Operator Modal"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <X aria-hidden="true" className="h-5 w-5" />
               </button>
             </div>
             <div className="py-4 space-y-3 text-sm text-on-surface-variant font-body-sm">
@@ -365,7 +376,7 @@ export default function HomePage() {
                   setShowOperatorModal(false);
                   router.push('/dashboard?placeId=somnath-temple');
                 }}
-                className="flex-1 bg-primary text-on-primary font-label-md py-2.5 rounded-xl hover:bg-primary-container transition-colors text-center"
+                className="flex-1 bg-primary text-on-primary font-label-md py-2.5 rounded-xl hover:bg-primary-container transition-colors text-center font-semibold"
               >
                 Open Somnath Control Panel
               </button>
@@ -378,7 +389,7 @@ export default function HomePage() {
       <footer className="border-t border-surface-container-highest bg-surface-container-low py-6 px-4 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant font-body-sm">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[18px]">radar</span>
+            <Radar aria-hidden="true" className="h-4 w-4 text-primary" />
             <span className="font-bold text-on-surface">CrowdPulse</span>
             <span>&bull; Synthetic Aggregated Intelligence Demo</span>
           </div>

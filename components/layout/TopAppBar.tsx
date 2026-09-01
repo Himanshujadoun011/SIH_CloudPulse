@@ -3,6 +3,17 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
+import {
+  Radar,
+  Radio,
+  Settings,
+  HelpCircle,
+  User,
+  Menu,
+  X,
+  ChevronRight,
+  Sliders,
+} from 'lucide-react';
 
 interface TopAppBarProps {
   currentPlaceName?: string;
@@ -58,9 +69,9 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
         {/* Brand */}
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2 group">
-            <span className="material-symbols-outlined text-primary text-[28px] icon-fill transition-transform group-hover:scale-110">
-              radar
-            </span>
+            <div className="w-9 h-9 rounded-xl bg-primary-container/20 flex items-center justify-center border border-primary/25 transition-transform group-hover:scale-105">
+              <Radar aria-hidden="true" className="h-5 w-5 text-primary" />
+            </div>
             <span className="font-headline-md text-xl md:text-2xl font-bold text-primary tracking-tight">
               CrowdPulse
             </span>
@@ -105,8 +116,8 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
               {currentTimeStr || 'Live Telemetry'}
             </span>
             {isDemoMode && (
-              <span className="font-label-md text-[11px] bg-secondary-container/50 text-on-secondary-container px-2.5 py-1 rounded-full flex items-center gap-1">
-                <span className="material-symbols-outlined text-[13px]">sensors</span>
+              <span className="font-label-md text-[11px] bg-secondary-container/50 text-on-secondary-container px-2.5 py-1 rounded-full flex items-center gap-1 font-semibold">
+                <Radio aria-hidden="true" className="h-3 w-3" />
                 Real-Time
               </span>
             )}
@@ -121,7 +132,7 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
               className="p-1.5 rounded-full hover:bg-surface-container-high hover:text-primary transition-all scale-95 active:scale-90"
               title="Settings"
             >
-              <span className="material-symbols-outlined text-[20px]">settings</span>
+              <Settings aria-hidden="true" className="h-4 w-4" />
             </button>
 
             <button
@@ -131,15 +142,14 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
               className="p-1.5 rounded-full hover:bg-surface-container-high hover:text-primary transition-all scale-95 active:scale-90"
               title="Documentation & Privacy Help"
             >
-              <span className="material-symbols-outlined text-[20px]">help</span>
+              <HelpCircle aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
 
           {/* Operator Profile Avatar */}
           <div className="w-8 h-8 rounded-full border border-primary/30 overflow-hidden bg-surface-container-high flex items-center justify-center shadow-xs">
-            {/* Operator avatar stylized */}
             <div className="w-full h-full bg-gradient-to-br from-primary/20 via-surface-container to-secondary/30 flex items-center justify-center">
-              <span className="material-symbols-outlined text-primary text-[18px]">person</span>
+              <User aria-hidden="true" className="h-4 w-4 text-primary" />
             </div>
           </div>
 
@@ -150,9 +160,11 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
           >
-            <span className="material-symbols-outlined text-[24px]">
-              {mobileMenuOpen ? 'close' : 'menu'}
-            </span>
+            {mobileMenuOpen ? (
+              <X aria-hidden="true" className="h-5 w-5" />
+            ) : (
+              <Menu aria-hidden="true" className="h-5 w-5" />
+            )}
           </button>
         </div>
       </header>
@@ -174,7 +186,7 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
                 }`}
               >
                 <span>{item.label}</span>
-                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                <ChevronRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             );
           })}
@@ -186,15 +198,16 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foundation-navy/40 backdrop-blur-xs p-4">
           <div className="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 border border-surface-container-highest shadow-2xl relative animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center pb-3 border-b border-surface-container-highest">
-              <h3 className="font-headline-sm text-lg text-on-surface flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">tune</span>
+              <h3 className="font-headline-sm text-lg text-on-surface flex items-center gap-2 font-bold">
+                <Sliders aria-hidden="true" className="h-5 w-5 text-primary" />
                 System Settings
               </h3>
               <button
                 onClick={() => setShowSettings(false)}
                 className="text-on-surface-variant hover:text-on-surface p-1 rounded-lg"
+                aria-label="Close Settings"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <X aria-hidden="true" className="h-5 w-5" />
               </button>
             </div>
 
@@ -220,7 +233,7 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
             <button
               type="button"
               onClick={() => setShowSettings(false)}
-              className="w-full mt-2 bg-primary text-on-primary font-label-md py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-xs"
+              className="w-full mt-2 bg-primary text-on-primary font-label-md py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-xs font-semibold"
             >
               Close
             </button>
@@ -233,15 +246,16 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foundation-navy/40 backdrop-blur-xs p-4">
           <div className="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-6 border border-surface-container-highest shadow-2xl relative animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center pb-3 border-b border-surface-container-highest">
-              <h3 className="font-headline-sm text-lg text-on-surface flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">help</span>
+              <h3 className="font-headline-sm text-lg text-on-surface flex items-center gap-2 font-bold">
+                <HelpCircle aria-hidden="true" className="h-5 w-5 text-primary" />
                 Guardian Architect Intelligence Guide
               </h3>
               <button
                 onClick={() => setShowHelp(false)}
                 className="text-on-surface-variant hover:text-on-surface p-1 rounded-lg"
+                aria-label="Close Guide"
               >
-                <span className="material-symbols-outlined text-[20px]">close</span>
+                <X aria-hidden="true" className="h-5 w-5" />
               </button>
             </div>
 
@@ -265,7 +279,7 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
             <button
               type="button"
               onClick={() => setShowHelp(false)}
-              className="w-full mt-2 bg-primary text-on-primary font-label-md py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-xs"
+              className="w-full mt-2 bg-primary text-on-primary font-label-md py-2.5 rounded-xl hover:bg-primary-container transition-colors shadow-xs font-semibold"
             >
               Got It
             </button>
@@ -283,7 +297,9 @@ export function TopAppBar(props: TopAppBarProps) {
         <header className="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-4 md:px-8 py-3 bg-surface/90 backdrop-blur-md border-b border-surface-container-highest shadow-sm">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[28px] icon-fill">radar</span>
+              <div className="w-9 h-9 rounded-xl bg-primary-container/20 flex items-center justify-center border border-primary/25">
+                <Radar aria-hidden="true" className="h-5 w-5 text-primary" />
+              </div>
               <span className="font-headline-md text-xl md:text-2xl font-bold text-primary tracking-tight">CrowdPulse</span>
             </Link>
           </div>

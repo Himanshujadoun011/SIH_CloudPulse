@@ -2,6 +2,15 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import {
+  TrendingUp,
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Sparkles,
+  X,
+  Info,
+} from 'lucide-react';
 import { TopAppBar } from '@/components/layout/TopAppBar';
 import { PLACES, isValidPlaceId } from '@/lib/places';
 import type { PlaceId, ForecastRange, CrowdForecastData, ForecastPoint } from '@/lib/types/api';
@@ -163,8 +172,8 @@ function ForecastContent() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 pt-2">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="font-label-md text-xs bg-tertiary-container/20 text-tertiary px-3 py-1 rounded-full border border-tertiary/20 font-semibold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px]">timeline</span>
+              <span className="font-label-md text-xs bg-tertiary-container/20 text-tertiary px-3 py-1 rounded-full border border-tertiary/20 font-semibold flex items-center gap-1.5">
+                <TrendingUp aria-hidden="true" className="h-3.5 w-3.5 text-tertiary" />
                 Predictive Telemetry
               </span>
               <span className="font-label-md text-xs bg-surface-container text-on-surface-variant px-3 py-1 rounded-full border border-outline-variant/30">
@@ -193,10 +202,8 @@ function ForecastContent() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div>
                 <h2 className="font-headline-md text-xl font-bold text-on-surface flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-[24px]">
-                    monitoring
-                  </span>
-                  Crowd Outlook
+                  <Activity aria-hidden="true" className="h-5 w-5 text-primary" />
+                  <span>Crowd Outlook</span>
                 </h2>
                 <p className="font-body-sm text-xs text-on-surface-variant">
                   Hover or click anywhere on the graph to inspect predictive points.
@@ -482,12 +489,12 @@ function ForecastContent() {
 
                   {activePoint.predictedCrowdCount > venueCapacity ? (
                     <div className="text-[10px] text-error font-bold flex items-center gap-1 mt-0.5">
-                      <span className="material-symbols-outlined text-[12px]">warning</span>
+                      <AlertTriangle aria-hidden="true" className="h-3 w-3 shrink-0" />
                       +{(activePoint.predictedCrowdCount - venueCapacity).toLocaleString()} capacity overflow
                     </div>
                   ) : (
                     <div className="text-[10px] text-primary font-medium flex items-center gap-1 mt-0.5">
-                      <span className="material-symbols-outlined text-[12px]">check_circle</span>
+                      <CheckCircle2 aria-hidden="true" className="h-3 w-3 shrink-0" />
                       {(venueCapacity - activePoint.predictedCrowdCount).toLocaleString()} safe headroom
                     </div>
                   )}
@@ -522,7 +529,7 @@ function ForecastContent() {
                   onClick={() => setSelectedIndex(null)}
                   className="font-label-md text-xs text-primary hover:underline flex items-center gap-1"
                 >
-                  <span className="material-symbols-outlined text-[14px]">close</span>
+                  <X aria-hidden="true" className="h-3.5 w-3.5" />
                   Reset Inspection
                 </button>
               )}
@@ -535,9 +542,11 @@ function ForecastContent() {
             <div className="bg-surface-container-lowest rounded-3xl border-l-6 border-error shadow-sm p-6 flex flex-col gap-4 relative overflow-hidden hover-lift border border-surface-container-highest">
               <div className="flex justify-between items-start">
                 <h3 className="font-headline-sm text-lg font-bold text-on-surface flex items-center gap-2">
-                  <span className="material-symbols-outlined text-error icon-fill text-[22px]">
-                    {activePoint && activePoint !== peakPoint ? 'analytics' : 'warning'}
-                  </span>
+                  {activePoint && activePoint !== peakPoint ? (
+                    <Activity aria-hidden="true" className="h-5 w-5 text-error" />
+                  ) : (
+                    <AlertTriangle aria-hidden="true" className="h-5 w-5 text-error" />
+                  )}
                   {activePoint && activePoint !== peakPoint ? 'Selected Point' : 'Peak Insight'}
                 </h3>
                 <div className="flex items-center gap-1 bg-error-container/60 px-2.5 py-0.5 rounded-full border border-error/20">
@@ -576,18 +585,18 @@ function ForecastContent() {
                   {activePoint ? (
                     activePoint.predictedCrowdCount > venueCapacity ? (
                       <span className="font-numeric-data text-sm text-error font-bold flex items-center gap-0.5">
-                        <span className="material-symbols-outlined text-[16px]">trending_up</span>
+                        <TrendingUp aria-hidden="true" className="h-4 w-4" />
                         +{(activePoint.predictedCrowdCount - venueCapacity).toLocaleString()} overflow
                       </span>
                     ) : (
                       <span className="font-numeric-data text-sm text-primary font-bold flex items-center gap-0.5">
-                        <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                        <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
                         {(venueCapacity - activePoint.predictedCrowdCount).toLocaleString()} headroom
                       </span>
                     )
                   ) : (
                     <span className="font-numeric-data text-sm text-error font-bold flex items-center gap-0.5">
-                      <span className="material-symbols-outlined text-[16px]">trending_up</span>
+                      <TrendingUp aria-hidden="true" className="h-4 w-4" />
                       +{peakOverflow}
                     </span>
                   )}
@@ -598,9 +607,7 @@ function ForecastContent() {
             {/* Recommended Visit Window Card */}
             <div className="bg-surface-container-lowest rounded-3xl border-l-6 border-primary shadow-sm p-6 flex flex-col gap-4 relative overflow-hidden hover-lift border border-surface-container-highest">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[22px] icon-fill">
-                  recommend
-                </span>
+                <Sparkles aria-hidden="true" className="h-5 w-5 text-primary" />
                 <h3 className="font-headline-sm text-lg font-bold text-on-surface">
                   Optimal Window
                 </h3>
@@ -624,7 +631,7 @@ function ForecastContent() {
 
         {/* Disclaimer */}
         <div className="flex items-start gap-3 p-4 bg-surface-container-low rounded-2xl border border-outline-variant/30">
-          <span className="material-symbols-outlined text-primary text-[20px] mt-0.5">info</span>
+          <Info aria-hidden="true" className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <p className="font-body-sm text-xs text-on-surface-variant italic leading-relaxed">
             Forecast is generated from synthetic, aggregated demo signals. This data represents hypothetical scenarios for operational training and does not reflect real-time physical conditions.
           </p>

@@ -3,6 +3,13 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import {
+  Map,
+  Layers,
+  Search,
+  ShieldCheck,
+  ArrowRight,
+} from 'lucide-react';
 import { TopAppBar } from '@/components/layout/TopAppBar';
 import { CrowdDensityMap } from '@/components/dashboard/CrowdDensityMap';
 import { PLACES, isValidPlaceId } from '@/lib/places';
@@ -51,8 +58,8 @@ function MapPageContent() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 pt-2">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="font-label-md text-xs bg-primary-container/20 text-primary px-3 py-1 rounded-full border border-primary/20 font-semibold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px]">map</span>
+              <span className="font-label-md text-xs bg-primary-container/20 text-primary px-3 py-1 rounded-full border border-primary/20 font-semibold flex items-center gap-1.5">
+                <Map aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
                 Geospatial Surface
               </span>
               <span className="font-label-md text-xs bg-surface-container text-on-surface-variant px-3 py-1 rounded-full border border-outline-variant/30">
@@ -68,21 +75,21 @@ function MapPageContent() {
             <button
               type="button"
               onClick={() => setIs3DMode((v) => !v)}
-              className={`font-label-md text-xs px-4 py-2 rounded-xl transition-all border flex items-center gap-1.5 ${
+              className={`font-label-md text-xs px-4 py-2 rounded-xl transition-all border flex items-center gap-1.5 font-semibold ${
                 is3DMode
-                  ? 'bg-primary text-on-primary border-primary'
-                  : 'bg-surface-container text-on-surface border-outline-variant/40'
+                  ? 'bg-primary text-on-primary border-primary shadow-xs'
+                  : 'bg-surface-container text-on-surface border-outline-variant/40 hover:bg-surface-container-high'
               }`}
             >
-              <span className="material-symbols-outlined text-[16px]">view_in_ar</span>
+              <Layers aria-hidden="true" className="h-4 w-4" />
               <span>{is3DMode ? '3D Tilted View' : '2D Flat View'}</span>
             </button>
 
             <Link
               href="/"
-              className="font-label-md text-xs bg-surface-container text-on-surface hover:bg-surface-container-high px-4 py-2 rounded-xl transition-all border border-outline-variant/40 flex items-center gap-1"
+              className="font-label-md text-xs bg-surface-container text-on-surface hover:bg-surface-container-high px-4 py-2 rounded-xl transition-all border border-outline-variant/40 flex items-center gap-1.5 font-semibold"
             >
-              <span className="material-symbols-outlined text-[16px]">search</span>
+              <Search aria-hidden="true" className="h-4 w-4" />
               Change Location
             </Link>
           </div>
@@ -108,7 +115,7 @@ function MapPageContent() {
         {/* Note */}
         <div className="flex items-center justify-between text-xs text-on-surface-variant bg-surface-container-low p-4 rounded-2xl border border-outline-variant/30">
           <span className="flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+            <ShieldCheck aria-hidden="true" className="h-4 w-4 text-primary shrink-0" />
             Continuous density surface with K&ge;10 cluster aggregation.
           </span>
           <Link
@@ -116,7 +123,7 @@ function MapPageContent() {
             className="text-primary hover:text-primary-container font-semibold flex items-center gap-1"
           >
             <span>Back to Dashboard</span>
-            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </div>
       </main>

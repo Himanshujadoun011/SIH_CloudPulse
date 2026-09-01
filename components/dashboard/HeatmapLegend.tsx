@@ -1,6 +1,13 @@
 'use client';
 
 import React from 'react';
+import {
+  Info,
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  ShieldAlert,
+} from 'lucide-react';
 import type { RiskLevel } from '@/lib/types/api';
 
 interface LegendTier {
@@ -9,7 +16,7 @@ interface LegendTier {
   dotBg: string;
   range: string;
   description: string;
-  iconName: string;
+  icon: React.ReactNode;
 }
 
 const LEGEND_TIERS: LegendTier[] = [
@@ -19,7 +26,7 @@ const LEGEND_TIERS: LegendTier[] = [
     dotBg: 'bg-primary',
     range: '< 35% Capacity',
     description: 'Uncrowded; smooth flow and optimal visiting conditions.',
-    iconName: 'check_circle',
+    icon: <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-primary" />,
   },
   {
     level: 'Moderate',
@@ -27,7 +34,7 @@ const LEGEND_TIERS: LegendTier[] = [
     dotBg: 'bg-amber-500',
     range: '35% – 59% Capacity',
     description: 'Steady activity; minor wait times at entry corridors.',
-    iconName: 'info',
+    icon: <AlertCircle aria-hidden="true" className="h-4 w-4 text-amber-500" />,
   },
   {
     level: 'High',
@@ -35,7 +42,7 @@ const LEGEND_TIERS: LegendTier[] = [
     dotBg: 'bg-orange-500',
     range: '60% – 79% Capacity',
     description: 'Dense crowd; significant waiting and queue congestion.',
-    iconName: 'warning',
+    icon: <AlertTriangle aria-hidden="true" className="h-4 w-4 text-orange-500" />,
   },
   {
     level: 'Critical',
@@ -43,7 +50,7 @@ const LEGEND_TIERS: LegendTier[] = [
     dotBg: 'bg-error',
     range: '≥ 80% Capacity',
     description: 'Crowd surge / near capacity; active gate diversion.',
-    iconName: 'error',
+    icon: <ShieldAlert aria-hidden="true" className="h-4 w-4 text-error" />,
   },
 ];
 
@@ -55,7 +62,7 @@ export function HeatmapLegend({ className = '' }: { className?: string }) {
     >
       <div className="flex items-center justify-between border-b border-surface-container-highest pb-2.5">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-[18px]">info</span>
+          <Info aria-hidden="true" className="h-4 w-4 text-primary" />
           <h3
             id="heatmap-legend-heading"
             className="font-headline-sm text-xs font-bold text-on-surface"
@@ -84,9 +91,7 @@ export function HeatmapLegend({ className = '' }: { className?: string }) {
                   {tier.label}
                 </span>
               </div>
-              <span className="material-symbols-outlined text-on-surface-variant text-[16px]">
-                {tier.iconName}
-              </span>
+              {tier.icon}
             </div>
 
             <div className="mt-1 flex items-center justify-between text-[10px] text-on-surface-variant font-medium">

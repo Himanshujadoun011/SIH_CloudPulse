@@ -3,6 +3,27 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import {
+  ShieldAlert,
+  Search,
+  AlertTriangle,
+  Users,
+  TrendingUp,
+  Activity,
+  Map,
+  Layers,
+  History,
+  Shield,
+  Zap,
+  Clock,
+  Navigation,
+  Copy,
+  Bell,
+  CheckCircle2,
+  Info,
+  X,
+  ArrowRight,
+} from 'lucide-react';
 import { TopAppBar } from '@/components/layout/TopAppBar';
 import { SeasonSelector } from '@/components/dashboard/SeasonSelector';
 import { CrowdDensityMap } from '@/components/dashboard/CrowdDensityMap';
@@ -309,7 +330,7 @@ function DashboardContent() {
         <TopAppBar currentPlaceName={rawPlaceParam} />
         <main className="flex-1 pt-24 px-4 md:px-8 max-w-4xl mx-auto flex items-center justify-center">
           <div className="bg-surface-container-lowest p-8 rounded-3xl border border-surface-container-highest shadow-lg text-center max-w-lg">
-            <span className="material-symbols-outlined text-error text-5xl mb-3">gpp_bad</span>
+            <ShieldAlert aria-hidden="true" className="h-14 w-14 text-error mx-auto mb-3" />
             <h2 className="font-headline-md text-2xl font-bold text-on-surface mb-2">
               No Authorized Telemetry
             </h2>
@@ -318,10 +339,10 @@ function DashboardContent() {
             </p>
             <Link
               href="/"
-              className="bg-primary text-on-primary font-label-md px-6 py-2.5 rounded-xl hover:bg-primary-container transition-colors inline-flex items-center gap-2"
+              className="bg-primary text-on-primary font-label-md px-6 py-2.5 rounded-xl hover:bg-primary-container transition-colors inline-flex items-center gap-2 font-semibold"
             >
-              <span className="material-symbols-outlined text-[18px]">search</span>
-              Search Authorized Venues
+              <Search aria-hidden="true" className="h-4 w-4" />
+              <span>Search Authorized Venues</span>
             </Link>
           </div>
         </main>
@@ -358,8 +379,8 @@ function DashboardContent() {
               href="/"
               className="flex items-center gap-1.5 font-label-md text-xs text-primary bg-primary-container/10 hover:bg-primary-container/20 px-4 py-2 rounded-xl transition-colors border border-primary/20 hover-lift font-semibold"
             >
-              <span className="material-symbols-outlined text-[18px]">search</span>
-              Search another location
+              <Search aria-hidden="true" className="h-4 w-4" />
+              <span>Search another location</span>
             </Link>
           </div>
         </div>
@@ -395,9 +416,7 @@ function DashboardContent() {
                   <span className="font-body-sm text-xs text-on-surface-variant font-medium">
                     Current Risk
                   </span>
-                  <span className="material-symbols-outlined text-error text-[22px] icon-fill">
-                    warning
-                  </span>
+                  <AlertTriangle aria-hidden="true" className="h-5 w-5 text-error" />
                 </div>
                 <div>
                   <div className="font-numeric-data text-2xl font-bold text-error mb-1">
@@ -419,9 +438,7 @@ function DashboardContent() {
                   <span className="font-body-sm text-xs text-on-surface-variant font-medium">
                     Crowd Count
                   </span>
-                  <span className="material-symbols-outlined text-tertiary text-[22px]">
-                    group
-                  </span>
+                  <Users aria-hidden="true" className="h-5 w-5 text-tertiary" />
                 </div>
                 <div>
                   <div className="font-numeric-data text-2xl font-bold text-on-background mb-1">
@@ -448,9 +465,7 @@ function DashboardContent() {
                   <span className="font-body-sm text-xs text-on-surface-variant font-medium">
                     Inbound Velocity
                   </span>
-                  <span className="material-symbols-outlined text-primary text-[22px]">
-                    trending_up
-                  </span>
+                  <TrendingUp aria-hidden="true" className="h-5 w-5 text-primary" />
                 </div>
                 <div>
                   <div className="font-numeric-data text-2xl font-bold text-on-background mb-1">
@@ -482,9 +497,7 @@ function DashboardContent() {
                   <span className="font-body-sm text-xs text-on-surface-variant font-medium">
                     Search Interest
                   </span>
-                  <span className="material-symbols-outlined text-secondary text-[22px]">
-                    search_insights
-                  </span>
+                  <Activity aria-hidden="true" className="h-5 w-5 text-secondary" />
                 </div>
                 <div>
                   <div className="font-numeric-data text-2xl font-bold text-on-background mb-1">
@@ -504,8 +517,8 @@ function DashboardContent() {
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
                   <div>
                     <h2 className="font-headline-sm text-lg font-bold text-on-background flex items-center gap-2">
-                      <span className="material-symbols-outlined text-primary">map</span>
-                      Crowd Intelligence Map
+                      <Map aria-hidden="true" className="h-5 w-5 text-primary" />
+                      <span>Crowd Intelligence Map</span>
                     </h2>
                     <p className="font-body-sm text-xs text-on-surface-variant">
                       Continuous spatial density gradient for {selectedPlace.name}
@@ -518,25 +531,25 @@ function DashboardContent() {
                       <button
                         type="button"
                         onClick={() => setIs3DView(false)}
-                        className={`px-3 py-1 rounded-lg font-label-md text-xs transition-all flex items-center gap-1 ${
+                        className={`px-3 py-1 rounded-lg font-label-md text-xs transition-all flex items-center gap-1.5 font-semibold ${
                           !is3DView
                             ? 'bg-surface-container-lowest text-primary font-bold shadow-xs'
                             : 'text-on-surface-variant hover:text-on-surface'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[14px]">map</span>
+                        <Map aria-hidden="true" className="h-3.5 w-3.5" />
                         <span>2D Flat</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setIs3DView(true)}
-                        className={`px-3 py-1 rounded-lg font-label-md text-xs transition-all flex items-center gap-1 ${
+                        className={`px-3 py-1 rounded-lg font-label-md text-xs transition-all flex items-center gap-1.5 font-semibold ${
                           is3DView
                             ? 'bg-surface-container-lowest text-primary font-bold shadow-xs'
                             : 'text-on-surface-variant hover:text-on-surface'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[14px]">view_in_ar</span>
+                        <Layers aria-hidden="true" className="h-3.5 w-3.5" />
                         <span>3D Tilted</span>
                       </button>
                     </div>
@@ -582,7 +595,7 @@ function DashboardContent() {
                   <div className="mt-4 pt-3.5 border-t border-surface-container-highest flex flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary text-[18px]">timeline</span>
+                        <TrendingUp aria-hidden="true" className="h-4 w-4 text-primary" />
                         <span className="font-label-md text-xs font-bold text-on-surface">24h Forecast Horizon</span>
                         {(() => {
                           const activeIdx = hoveredForecastIdx !== null ? hoveredForecastIdx : selectedForecastIdx;
@@ -619,7 +632,7 @@ function DashboardContent() {
                         className="text-primary hover:text-primary-container font-semibold text-xs flex items-center gap-1"
                       >
                         <span>Full Forecast Center</span>
-                        <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        <ArrowRight aria-hidden="true" className="h-4 w-4" />
                       </Link>
                     </div>
 
@@ -724,8 +737,9 @@ function DashboardContent() {
                   <div className="flex items-center justify-between">
                     <h2 className="font-headline-md text-xl font-bold text-on-background flex items-center gap-2">
                       <span>Risk Insight</span>
-                      <span
-                        className="material-symbols-outlined icon-fill text-[22px] transition-colors duration-500"
+                      <Shield
+                        aria-hidden="true"
+                        className="h-5 w-5 transition-colors duration-500"
                         style={{
                           color:
                             currentRiskLevel === 'Critical'
@@ -736,9 +750,7 @@ function DashboardContent() {
                               ? '#f59e0b'
                               : '#00685f',
                         }}
-                      >
-                        policy
-                      </span>
+                      />
                     </h2>
 
                     {(activeForecastPoint || mapHoverDensity) && (
@@ -750,10 +762,10 @@ function DashboardContent() {
                           setHoveredForecastIdx(null);
                           setMapHoverDensity(null);
                         }}
-                        className="font-label-md text-[11px] text-primary hover:underline flex items-center gap-1 bg-surface-container px-2 py-0.5 rounded-lg border border-outline-variant/30 transition-all"
+                        className="font-label-md text-[11px] text-primary hover:underline flex items-center gap-1 bg-surface-container px-2 py-0.5 rounded-lg border border-outline-variant/30 transition-all font-semibold"
                       >
-                        <span className="material-symbols-outlined text-[13px]">history</span>
-                        Reset to Live
+                        <History aria-hidden="true" className="h-3 w-3" />
+                        <span>Reset to Live</span>
                       </button>
                     )}
                   </div>
@@ -956,10 +968,10 @@ function DashboardContent() {
                           <button
                             type="button"
                             onClick={handleRevertAction}
-                            className="text-[11px] font-bold text-on-surface-variant hover:text-error underline flex items-center gap-0.5"
+                            className="text-[11px] font-bold text-on-surface-variant hover:text-error underline flex items-center gap-1"
                           >
-                            <span className="material-symbols-outlined text-[13px]">close</span>
-                            Conclude Action
+                            <X aria-hidden="true" className="h-3 w-3" />
+                            <span>Conclude Action</span>
                           </button>
                         </div>
                       </div>
@@ -998,7 +1010,7 @@ function DashboardContent() {
                             </>
                           ) : (
                             <>
-                              <span className="material-symbols-outlined text-[16px]">bolt</span>
+                              <Zap aria-hidden="true" className="h-4 w-4" />
                               <span>
                                 {currentRiskLevel === 'Critical'
                                   ? 'Dispatch Emergency Gate Diversion'
@@ -1035,14 +1047,16 @@ function DashboardContent() {
                       Citizen Guidance
                     </span>
                     <p className="font-body-sm text-xs text-on-background flex items-center gap-1.5 font-medium mb-2">
-                      <span className="material-symbols-outlined text-[16px] text-primary">schedule</span>
-                      {currentRiskLevel === 'Critical'
-                        ? 'Severe corridor congestion (>90%). Defer visit by 90 minutes if possible.'
-                        : currentRiskLevel === 'High'
-                        ? 'Surge in progress. Use South Corridor entry for 15-min faster access.'
-                        : currentRiskLevel === 'Moderate'
-                        ? 'Normal throughput. Brief 5-10 min entry wait expected.'
-                        : 'Optimal visit window. Free-flowing corridors and zero queue delay.'}
+                      <Clock aria-hidden="true" className="h-4 w-4 text-primary shrink-0" />
+                      <span>
+                        {currentRiskLevel === 'Critical'
+                          ? 'Severe corridor congestion (>90%). Defer visit by 90 minutes if possible.'
+                          : currentRiskLevel === 'High'
+                          ? 'Surge in progress. Use South Corridor entry for 15-min faster access.'
+                          : currentRiskLevel === 'Moderate'
+                          ? 'Normal throughput. Brief 5-10 min entry wait expected.'
+                          : 'Optimal visit window. Free-flowing corridors and zero queue delay.'}
+                      </span>
                     </p>
 
                     {/* Citizen Action Chips */}
@@ -1058,14 +1072,14 @@ function DashboardContent() {
                             'info'
                           );
                         }}
-                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border flex items-center gap-1 transition-all ${
+                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border flex items-center gap-1.5 transition-all ${
                           routeHighlighted
                             ? 'bg-primary text-on-primary border-primary shadow-xs'
                             : 'bg-surface-container hover:bg-surface-container-high text-on-surface border-outline-variant/40'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[13px]">navigation</span>
-                        {routeHighlighted ? 'South Route Active' : 'Highlight Fast Route'}
+                        <Navigation aria-hidden="true" className="h-3 w-3" />
+                        <span>{routeHighlighted ? 'South Route Active' : 'Highlight Fast Route'}</span>
                       </button>
 
                       <button
@@ -1077,10 +1091,10 @@ function DashboardContent() {
                           }
                           showToast('📋 Live status telemetry copied to clipboard!', 'success');
                         }}
-                        className="text-[11px] font-semibold px-2.5 py-1 rounded-lg border bg-surface-container hover:bg-surface-container-high text-on-surface border-outline-variant/40 flex items-center gap-1 transition-all"
+                        className="text-[11px] font-semibold px-2.5 py-1 rounded-lg border bg-surface-container hover:bg-surface-container-high text-on-surface border-outline-variant/40 flex items-center gap-1.5 transition-all"
                       >
-                        <span className="material-symbols-outlined text-[13px]">content_copy</span>
-                        Share Status
+                        <Copy aria-hidden="true" className="h-3 w-3" />
+                        <span>Share Status</span>
                       </button>
 
                       <button
@@ -1089,14 +1103,14 @@ function DashboardContent() {
                           setSafeReminderSet(true);
                           showToast('🔔 Real-time alert active: You will be notified when crowd drops to Moderate (<50%)', 'info');
                         }}
-                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border flex items-center gap-1 transition-all ${
+                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border flex items-center gap-1.5 transition-all ${
                           safeReminderSet
                             ? 'bg-amber-500/20 text-amber-900 dark:text-amber-200 border-amber-500/40'
                             : 'bg-surface-container hover:bg-surface-container-high text-on-surface border-outline-variant/40'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[13px]">notifications_active</span>
-                        {safeReminderSet ? 'Alert Active' : 'Safe Window Alert'}
+                        <Bell aria-hidden="true" className="h-3 w-3" />
+                        <span>{safeReminderSet ? 'Alert Active' : 'Safe Window Alert'}</span>
                       </button>
                     </div>
                   </div>
@@ -1109,16 +1123,19 @@ function DashboardContent() {
         {/* Real-Time Action Floating Toast */}
         {actionToast && (
           <div className="fixed bottom-6 right-6 z-[9999] bg-surface-container-lowest border border-primary/50 text-on-surface px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold animate-fadeIn max-w-sm">
-            <span className="material-symbols-outlined text-primary text-[20px]">
-              {actionToast.type === 'success' ? 'check_circle' : 'info'}
-            </span>
+            {actionToast.type === 'success' ? (
+              <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-primary shrink-0" />
+            ) : (
+              <Info aria-hidden="true" className="h-5 w-5 text-primary shrink-0" />
+            )}
             <span className="flex-1">{actionToast.message}</span>
             <button
               type="button"
               onClick={() => setActionToast(null)}
-              className="text-on-surface-variant hover:text-on-surface"
+              className="text-on-surface-variant hover:text-on-surface p-1 rounded-md"
+              aria-label="Close Toast"
             >
-              <span className="material-symbols-outlined text-[16px]">close</span>
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
         )}
@@ -1126,8 +1143,8 @@ function DashboardContent() {
         {/* Global Disclaimer */}
         <div className="text-center mt-4">
           <span className="font-label-md text-xs text-on-surface-variant bg-surface-container-low px-4 py-2 rounded-full inline-flex items-center gap-1.5 border border-outline-variant/30">
-            <span className="material-symbols-outlined text-[16px] text-primary">info</span>
-            Real-Time Decision Support — Actions auto-synchronize with live field telemetry.
+            <Info aria-hidden="true" className="h-4 w-4 text-primary shrink-0" />
+            <span>Real-Time Decision Support — Actions auto-synchronize with live field telemetry.</span>
           </span>
         </div>
       </main>
