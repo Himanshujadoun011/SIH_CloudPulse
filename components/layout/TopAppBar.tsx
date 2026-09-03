@@ -71,14 +71,20 @@ function TopAppBarContent({ currentPlaceName = 'Somnath Temple', isDemoMode = tr
     return () => clearInterval(interval);
   }, []);
 
-  const navItems = [
-    { label: 'Dashboard', href: `/dashboard?placeId=${encodeURIComponent(placeIdParam)}`, path: '/dashboard' },
-    { label: 'Forecasts', href: `/forecast?placeId=${encodeURIComponent(placeIdParam)}`, path: '/forecast' },
-    { label: 'Live Map', href: `/map?placeId=${encodeURIComponent(placeIdParam)}`, path: '/map' },
-    { label: 'Privacy', href: '/privacy', path: '/privacy' },
-  ];
+  const isSearchPage = pathname === '/' || pathname === '/search';
+
+  const navItems = isSearchPage
+    ? [{ label: 'Search', href: '/', path: '/' }]
+    : [
+        { label: 'Search', href: '/', path: '/' },
+        { label: 'Dashboard', href: `/dashboard?placeId=${encodeURIComponent(placeIdParam)}`, path: '/dashboard' },
+        { label: 'Forecasts', href: `/forecast?placeId=${encodeURIComponent(placeIdParam)}`, path: '/forecast' },
+        { label: 'Live Map', href: `/map?placeId=${encodeURIComponent(placeIdParam)}`, path: '/map' },
+        { label: 'Privacy', href: '/privacy', path: '/privacy' },
+      ];
 
   const isActive = (itemPath: string) => {
+    if (itemPath === '/' && (pathname === '/' || pathname === '/search')) return true;
     if (itemPath === '/dashboard' && pathname === '/dashboard') return true;
     if (itemPath === '/forecast' && pathname === '/forecast') return true;
     if (itemPath === '/map' && pathname === '/map') return true;

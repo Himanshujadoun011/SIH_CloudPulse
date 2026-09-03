@@ -26,7 +26,7 @@ import { DEMO_USERS } from '@/lib/auth/demo-users';
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectUrl = searchParams.get('redirect') || '/dashboard';
+  const redirectUrl = searchParams.get('redirect') || '/';
   const initialRoleParam = searchParams.get('role') as UserRole | null;
 
   const { login, loginAsDemoRole, continueAsVisitor } = useAuth();
@@ -97,7 +97,7 @@ function LoginContent() {
     setIsSubmitting(true);
     try {
       await continueAsVisitor();
-      router.push('/dashboard');
+      router.push(redirectUrl);
     } finally {
       setIsSubmitting(false);
     }

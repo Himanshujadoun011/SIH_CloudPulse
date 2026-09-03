@@ -414,7 +414,12 @@ export default function HomePage() {
             <span className="font-bold text-on-surface">CrowdPulse</span>
             <span>&bull; Synthetic Aggregated Intelligence Demo</span>
           </div>
-          <div>Decision support — follow local authority protocols.</div>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-primary transition-colors underline">
+              Privacy Disclosures
+            </Link>
+            <span>Decision support — follow local authority protocols.</span>
+          </div>
         </div>
       </footer>
     </div>
